@@ -158,9 +158,9 @@ function CredenciaisBox({
           className="pressable inline-flex items-center gap-1.5 rounded-xl bg-[var(--brand)] px-4 py-2 text-xs font-extrabold text-white"
         >
           {copiado ? (
-            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+            <Check key="sa-ok" className="icon-pop h-3.5 w-3.5" aria-hidden="true" />
           ) : (
-            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+            <Copy key="sa-copy" className="icon-pop h-3.5 w-3.5" aria-hidden="true" />
           )}
           {copiado ? "Copiado!" : "Copiar texto"}
         </button>

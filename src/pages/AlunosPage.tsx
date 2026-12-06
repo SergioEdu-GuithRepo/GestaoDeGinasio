@@ -634,12 +634,12 @@ export function AlunosPage({
                 >
                   {copiado ? (
                     <>
-                      <Check className="h-3.5 w-3.5 text-[#95d5b2]" aria-hidden="true" />
+                      <Check key="cp-ok" className="icon-pop h-3.5 w-3.5 text-[#95d5b2]" aria-hidden="true" />
                       <span>Copiado</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Copy key="cp-idle" className="icon-pop h-3.5 w-3.5" aria-hidden="true" />
                       <span>Copiar</span>
                     </>
                   )}

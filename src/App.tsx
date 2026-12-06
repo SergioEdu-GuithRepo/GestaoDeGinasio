@@ -31,9 +31,17 @@ const SuperAdminPage = lazy(() =>
 
 type Aba = "portaria" | "alunos" | "caixa" | "dono";
 
+const ORDEM_ABAS: Record<Aba, number> = {
+  portaria: 0,
+  alunos: 1,
+  caixa: 2,
+  dono: 3,
+};
+
 export function App() {
   const gym = useAcessoGym();
   const [aba, setAba] = useState<Aba>("portaria");
+  const [direcaoAba, setDirecaoAba] = useState<"none" | "forward" | "back">("none");
   const [verGinasioComoAdmin, setVerGinasioComoAdmin] = useState(false);
   const [modalSenhaAberto, setModalSenhaAberto] = useState(false);
   const [scannerAtivo, setScannerAtivo] = useState(false);
@@ -149,40 +157,50 @@ export function App() {
     if (novaAba !== "portaria" && scannerAtivo) {
       setScannerAtivo(false);
     }
+    if (novaAba !== aba) {
+      setDirecaoAba(ORDEM_ABAS[novaAba] > ORDEM_ABAS[aba] ? "forward" : "back");
+    }
     setAba(novaAba);
   };
 
   const abrirPagamentoAluno = (alunoId: string) => {
     setScannerAtivo(false);
     setAlunoParaPagar(alunoId);
-    setAba("caixa");
+    mudarAba("caixa");
   };
 
   const irParaNovoAluno = () => {
     setScannerAtivo(false);
-    setAba("alunos");
+    mudarAba("alunos");
     setAbrirNovoAlunoSignal((n) => n + 1);
   };
 
   const irParaAlunosFiltrado = (filtro: FiltroAluno) => {
     setScannerAtivo(false);
     setFiltroInicialAlunos(filtro);
-    setAba("alunos");
+    mudarAba("alunos");
   };
 
   const acionarQrFab = () => {
     if (aba === "portaria") {
       setScannerAtivo((v) => !v);
     } else {
-      setAba("portaria");
+      mudarAba("portaria");
       setScannerAtivo(true);
     }
   };
 
   const acionarBuscaRapida = () => {
-    setAba("portaria");
+    mudarAba("portaria");
     setFocusSearchSignal((n) => n + 1);
   };
+
+  const tabAnimClass =
+    direcaoAba === "forward"
+      ? "tab-enter-forward"
+      : direcaoAba === "back"
+        ? "tab-enter-back"
+        : "tab-panel-enter";
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col">
@@ -242,9 +260,9 @@ export function App() {
         </div>
       </header>
 
-      {/* Main Page Content with crisp entrance transition on tab change */}
+      {/* Main Page Content with directional spatial entrance transition on tab change */}
       <main className="flex-1 px-5 pt-2 pb-28">
-        <div key={aba} className="tab-panel-enter">
+        <div key={aba} className={tabAnimClass}>
           <Suspense fallback={<PageTabSkeleton />}>
             {aba === "portaria" && (
               <PortariaPage
@@ -333,10 +351,16 @@ export function App() {
                 type="button"
                 onClick={() => mudarAba(id)}
                 aria-current={ativa ? "page" : undefined}
-                className={`pressable flex flex-col items-center gap-1 rounded-2xl py-1.5 text-[11px] font-bold focus-visible:outline-2 focus-visible:outline-[var(--brand-mid)] ${
-                  ativa ? "text-[var(--text-primary)]" : "text-muted hover:text-[var(--text-primary)]"
+                className={`pressable relative flex flex-col items-center gap-1 rounded-2xl py-1.5 text-[11px] font-bold focus-visible:outline-2 focus-visible:outline-[var(--brand-mid)] ${
+                  ativa ? "text-[var(--brand-ink)]" : "text-muted hover:text-[var(--text-primary)]"
                 }`}
               >
+                {ativa && (
+                  <span
+                    aria-hidden="true"
+                    className="nav-indicator absolute -top-0.5 h-[3px] w-6 rounded-full bg-[var(--brand-mid)]"
+                  />
+                )}
                 <Icon
                   className={`h-5 w-5 transition-transform duration-150 ${ativa ? "scale-105 stroke-[2.4]" : "stroke-[1.9]"}`}
                   aria-hidden="true"
@@ -358,9 +382,9 @@ export function App() {
               }`}
             >
               {scannerAtivo ? (
-                <X className="h-6 w-6" aria-hidden="true" />
+                <X key="qr-close" className="icon-pop h-6 w-6" aria-hidden="true" />
               ) : (
-                <QrCode className="h-6 w-6" aria-hidden="true" />
+                <QrCode key="qr-open" className="icon-pop h-6 w-6" aria-hidden="true" />
               )}
             </button>
           </div>
@@ -378,10 +402,16 @@ export function App() {
                 type="button"
                 onClick={() => mudarAba(id)}
                 aria-current={ativa ? "page" : undefined}
-                className={`pressable flex flex-col items-center gap-1 rounded-2xl py-1.5 text-[11px] font-bold focus-visible:outline-2 focus-visible:outline-[var(--brand-mid)] ${
-                  ativa ? "text-[var(--text-primary)]" : "text-muted hover:text-[var(--text-primary)]"
+                className={`pressable relative flex flex-col items-center gap-1 rounded-2xl py-1.5 text-[11px] font-bold focus-visible:outline-2 focus-visible:outline-[var(--brand-mid)] ${
+                  ativa ? "text-[var(--brand-ink)]" : "text-muted hover:text-[var(--text-primary)]"
                 }`}
               >
+                {ativa && (
+                  <span
+                    aria-hidden="true"
+                    className="nav-indicator absolute -top-0.5 h-[3px] w-6 rounded-full bg-[var(--brand-mid)]"
+                  />
+                )}
                 <Icon
                   className={`h-5 w-5 transition-transform duration-150 ${ativa ? "scale-105 stroke-[2.4]" : "stroke-[1.9]"}`}
                   aria-hidden="true"

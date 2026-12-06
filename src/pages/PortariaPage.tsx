@@ -12,6 +12,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { type FormEvent, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AnimatedPresence } from "../components/AnimatedPresence";
 import { ModalDialog } from "../components/ModalDialog";
 import { QrScannerSkeleton } from "../components/Skeletons";
 
@@ -220,7 +221,7 @@ export function PortariaPage({
                 : "surface-well text-[var(--text-primary)] group-hover:bg-[var(--brand-soft)]"
             }`}
           >
-            <Camera className="h-5 w-5" aria-hidden="true" />
+            <Camera className="tile-icon h-5 w-5" aria-hidden="true" />
           </span>
           <span className="text-[11px] font-bold text-[var(--text-primary)]">
             {scannerAtivo ? "Fechar QR" : "Ler QR"}
@@ -233,7 +234,7 @@ export function PortariaPage({
           className="pressable group flex flex-col items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-mid)] rounded-2xl"
         >
           <span className="surface-well flex h-14 w-full items-center justify-center rounded-[18px] text-[var(--text-primary)] transition-colors duration-150 group-hover:bg-[var(--brand-soft)]">
-            <UserPlus className="h-5 w-5" aria-hidden="true" />
+            <UserPlus className="tile-icon h-5 w-5" aria-hidden="true" />
           </span>
           <span className="text-[11px] font-bold text-[var(--text-primary)]">Novo Aluno</span>
         </button>
@@ -244,7 +245,7 @@ export function PortariaPage({
           className="pressable group flex flex-col items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-mid)] rounded-2xl"
         >
           <span className="surface-well flex h-14 w-full items-center justify-center rounded-[18px] text-[var(--text-primary)] transition-colors duration-150 group-hover:bg-[var(--brand-soft)]">
-            <CreditCard className="h-5 w-5" aria-hidden="true" />
+            <CreditCard className="tile-icon h-5 w-5" aria-hidden="true" />
           </span>
           <span className="text-[11px] font-bold text-[var(--text-primary)]">Renovar</span>
         </button>
@@ -255,18 +256,18 @@ export function PortariaPage({
           className="pressable group flex flex-col items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-mid)] rounded-2xl"
         >
           <span className="surface-well flex h-14 w-full items-center justify-center rounded-[18px] text-[var(--text-primary)] transition-colors duration-150 group-hover:bg-[var(--brand-soft)]">
-            <BarChart3 className="h-5 w-5" aria-hidden="true" />
+            <BarChart3 className="tile-icon h-5 w-5" aria-hidden="true" />
           </span>
           <span className="text-[11px] font-bold text-[var(--text-primary)]">Análises</span>
         </button>
       </div>
 
-      {/* Live Camera Scanner — carregado sob demanda (lazy) apenas ao abrir a câmara */}
-      {scannerAtivo && (
+      {/* Live Camera Scanner — entrada e fechamento suaves + lazy loading sob demanda */}
+      <AnimatedPresence show={scannerAtivo} variant="slide">
         <Suspense fallback={<QrScannerSkeleton />}>
           <QrScanner active={scannerAtivo} onScan={handleScanQr} />
         </Suspense>
-      )}
+      </AnimatedPresence>
 
       {/* Busca rápida diretamente no canvas — sem caixa externa */}
       <search>
@@ -467,7 +468,7 @@ export function PortariaPage({
             className="pressable inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-bold text-muted hover:text-[var(--text-primary)]"
           >
             <span>Ver tudo</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <ArrowRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
 
@@ -504,6 +505,8 @@ export function PortariaPage({
                           <img
                             src={c.aluno.foto_url}
                             alt={nomeAluno}
+                            loading="lazy"
+                            decoding="async"
                             className="h-full w-full object-cover"
                           />
                         ) : (

@@ -8,7 +8,7 @@ interface ToastBannerProps {
   durationMs?: number;
 }
 
-const EXIT_ANIMATION_MS = 190;
+const EXIT_ANIMATION_MS = 175;
 
 export function ToastBanner({ message, onDismiss, durationMs = 4000 }: ToastBannerProps) {
   const [exiting, setExiting] = useState(false);
@@ -90,7 +90,7 @@ export function ToastBanner({ message, onDismiss, durationMs = 4000 }: ToastBann
         className="floating-toast pointer-events-auto relative overflow-hidden rounded-2xl border border-emerald-400/25 bg-[#102d1e]/95 px-3.5 py-3 text-white shadow-[0_14px_34px_-10px_rgba(6,20,12,0.55)] backdrop-blur-md"
       >
         <div className="flex items-center gap-3">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-400/18 text-emerald-300">
+          <span className="icon-pop flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-400/18 text-emerald-300">
             <Check className="h-4 w-4 stroke-[2.6]" aria-hidden="true" />
           </span>
 
