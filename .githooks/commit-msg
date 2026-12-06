@@ -1,0 +1,15 @@
+#!/usr/bin/env sh
+# Valida Conventional Commits localmente (feat, fix, refactor, perf, test, docs, chore, ci, style, build, revert)
+MSG_FILE="$1"
+FIRST_LINE=$(head -n 1 "$MSG_FILE")
+
+if echo "$FIRST_LINE" | grep -Eq '^(Merge |Revert ")'; then
+  exit 0
+fi
+
+if ! echo "$FIRST_LINE" | grep -Eq '^(feat|fix|refactor|perf|test|docs|chore|ci|style|build|revert)(\([a-zA-Z0-9._/-]+\))?(!)?: .{3,}$'; then
+  echo "❌ Mensagem de commit fora do padrão Conventional Commits."
+  echo "   Recebido: $FIRST_LINE"
+  echo "   Exemplo:  feat(portaria): adicionar skeleton no leitor QR (#2)"
+  exit 1
+fi

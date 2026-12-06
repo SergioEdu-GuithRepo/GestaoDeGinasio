@@ -1,0 +1,174 @@
+{
+  "name": "AcessoGym — Automações WhatsApp (Evolution API + Neon)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 8 * * *"
+            }
+          ]
+        }
+      },
+      "id": "cron-cobrancas",
+      "name": "08:30 Luanda — Cobranças D-3 e D+1",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 200]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.ACESSOGYM_APP_URL}}/api/automacao-diaria?acao=cobrancas",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-cron-secret",
+              "value": "={{$env.ACESSOGYM_CRON_SECRET}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "http-cobrancas",
+      "name": "Disparar Cobranças Alunos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 200]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 21 * * *"
+            }
+          ]
+        }
+      },
+      "id": "cron-fecho",
+      "name": "21:30 Luanda — Fecho de Caixa Dono",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 380]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.ACESSOGYM_APP_URL}}/api/automacao-diaria?acao=fecho_noturno",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-cron-secret",
+              "value": "={{$env.ACESSOGYM_CRON_SECRET}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "http-fecho",
+      "name": "Enviar Fecho Noturno ao Dono",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 380]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "cron-sumidos",
+      "name": "Segunda 09:00 — Resgate Sumidos (+10 dias)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 560]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.ACESSOGYM_APP_URL}}/api/automacao-diaria?acao=resgate_sumidos",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-cron-secret",
+              "value": "={{$env.ACESSOGYM_CRON_SECRET}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "http-sumidos",
+      "name": "Disparar Resgate de Alunos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 560]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      },
+      "id": "cron-saas",
+      "name": "08:00 Luanda — Controlo Assinaturas SaaS",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 740]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.ACESSOGYM_APP_URL}}/api/automacao-diaria?acao=controle_saas",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-cron-secret",
+              "value": "={{$env.ACESSOGYM_CRON_SECRET}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "http-saas",
+      "name": "Cobrar / Bloquear Ginásios Inadimplentes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 740]
+    }
+  ],
+  "connections": {
+    "08:30 Luanda — Cobranças D-3 e D+1": {
+      "main": [[{ "node": "Disparar Cobranças Alunos", "type": "main", "index": 0 }]]
+    },
+    "21:30 Luanda — Fecho de Caixa Dono": {
+      "main": [[{ "node": "Enviar Fecho Noturno ao Dono", "type": "main", "index": 0 }]]
+    },
+    "Segunda 09:00 — Resgate Sumidos (+10 dias)": {
+      "main": [[{ "node": "Disparar Resgate de Alunos", "type": "main", "index": 0 }]]
+    },
+    "08:00 Luanda — Controlo Assinaturas SaaS": {
+      "main": [[{ "node": "Cobrar / Bloquear Ginásios Inadimplentes", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "timezone": "Africa/Luanda"
+  }
+}

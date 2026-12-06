@@ -1,0 +1,30 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/$1"
+    },
+    {
+      "source": "/((?!api/|assets/|icon\\.svg|manifest\\.webmanifest|sw\\.js|workbox-.*).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/automacao-diaria?acao=cobrancas",
+      "schedule": "30 7 * * *"
+    },
+    {
+      "path": "/api/automacao-diaria?acao=resgate_sumidos",
+      "schedule": "0 8 * * 1"
+    },
+    {
+      "path": "/api/automacao-diaria?acao=fecho_noturno",
+      "schedule": "30 20 * * *"
+    },
+    {
+      "path": "/api/automacao-diaria?acao=controle_saas",
+      "schedule": "0 7 * * *"
+    }
+  ]
+}
