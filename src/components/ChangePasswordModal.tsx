@@ -1,5 +1,5 @@
-import { useEffect, useState, type FormEvent } from "react";
 import { KeyRound, Loader2 } from "lucide-react";
+import { type FormEvent, useEffect, useState } from "react";
 import { ModalDialog } from "./ModalDialog";
 import { ToastBanner } from "./ToastBanner";
 
@@ -9,11 +9,7 @@ interface ChangePasswordModalProps {
   onAlterarSenha: (currentPassword: string, newPassword: string) => Promise<unknown>;
 }
 
-export function ChangePasswordModal({
-  open,
-  onClose,
-  onAlterarSenha,
-}: ChangePasswordModalProps) {
+export function ChangePasswordModal({ open, onClose, onAlterarSenha }: ChangePasswordModalProps) {
   const [atual, setAtual] = useState("");
   const [nova, setNova] = useState("");
   const [confirmar, setConfirmar] = useState("");
@@ -120,7 +116,10 @@ export function ChangePasswordModal({
           </div>
 
           {erro && (
-            <div role="alert" className="status-toast rounded-2xl bg-red-500/12 p-3 text-xs font-semibold text-red-700 dark:text-red-300">
+            <div
+              role="alert"
+              className="status-toast rounded-2xl bg-red-500/12 p-3 text-xs font-semibold text-red-700 dark:text-red-300"
+            >
               {erro}
             </div>
           )}

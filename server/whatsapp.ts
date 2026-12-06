@@ -1,12 +1,7 @@
 import { formatarDataPt, normalizarWhatsappAngola } from "../src/lib/angola";
 import { getSql, normalizarDataIso } from "./db";
 
-export type EvolutionConnectionState =
-  | "open"
-  | "connecting"
-  | "close"
-  | "not_found"
-  | "unconfigured";
+export type EvolutionConnectionState = "open" | "connecting" | "close" | "not_found" | "unconfigured";
 
 export interface WhatsappEnvioInput {
   ginasioId: string;
@@ -45,16 +40,21 @@ export function gerarNomeInstanciaGinasio(nomeGinasio: string, ginasioId: string
     .replace(/^-+|-+$/g, "")
     .slice(0, 32);
 
-  const sufixo = ginasioId.replace(/[^a-z0-9]/gi, "").toLowerCase().slice(0, 6) || "000001";
+  const sufixo =
+    ginasioId
+      .replace(/[^a-z0-9]/gi, "")
+      .toLowerCase()
+      .slice(0, 6) || "000001";
   return `gym-${slug || "acesso"}-${sufixo}`;
 }
 
-export function normalizarEstadoEvolution(payload: unknown): Exclude<EvolutionConnectionState, "unconfigured" | "not_found"> {
+export function normalizarEstadoEvolution(
+  payload: unknown,
+): Exclude<EvolutionConnectionState, "unconfigured" | "not_found"> {
   if (!payload || typeof payload !== "object") return "close";
   const obj = payload as Record<string, unknown>;
-  const inst = obj.instance && typeof obj.instance === "object"
-    ? (obj.instance as Record<string, unknown>)
-    : null;
+  const inst =
+    obj.instance && typeof obj.instance === "object" ? (obj.instance as Record<string, unknown>) : null;
   const rawState = String(inst?.state ?? obj.state ?? "").toLowerCase();
   if (rawState === "open") return "open";
   if (rawState === "connecting") return "connecting";
@@ -69,15 +69,15 @@ export function extrairQrEvolution(payload: unknown): {
     return { qrBase64: null, pairingCode: null };
   }
   const obj = payload as Record<string, unknown>;
-  const qrNested = obj.qrcode && typeof obj.qrcode === "object"
-    ? (obj.qrcode as Record<string, unknown>)
-    : null;
+  const qrNested =
+    obj.qrcode && typeof obj.qrcode === "object" ? (obj.qrcode as Record<string, unknown>) : null;
 
-  const rawBase64 = typeof qrNested?.base64 === "string"
-    ? qrNested.base64
-    : typeof obj.base64 === "string"
-      ? obj.base64
-      : null;
+  const rawBase64 =
+    typeof qrNested?.base64 === "string"
+      ? qrNested.base64
+      : typeof obj.base64 === "string"
+        ? obj.base64
+        : null;
 
   const qrBase64 = rawBase64
     ? rawBase64.startsWith("data:image/")

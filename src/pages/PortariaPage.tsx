@@ -1,4 +1,3 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   AlertTriangle,
   ArrowRight,
@@ -12,14 +11,14 @@ import {
   UserPlus,
   XCircle,
 } from "lucide-react";
+import { type FormEvent, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ModalDialog } from "../components/ModalDialog";
 import { QrScannerSkeleton } from "../components/Skeletons";
 
-const QrScanner = lazy(() =>
-  import("../components/QrScanner").then((m) => ({ default: m.QrScanner })),
-);
-import { useCountUp } from "../hooks/useCountUp";
+const QrScanner = lazy(() => import("../components/QrScanner").then((m) => ({ default: m.QrScanner })));
+
 import type { CheckinFeedback } from "../hooks/useAcessoGym";
+import { useCountUp } from "../hooks/useCountUp";
 import {
   calcularStatusAluno,
   formatarDataPt,
@@ -94,9 +93,7 @@ export function PortariaPage({
 
   const handleScanQr = useCallback(
     (codigoLido: string) => {
-      const encontrado = alunos.find(
-        (a) => a.codigo_qr.toLowerCase() === codigoLido.trim().toLowerCase(),
-      );
+      const encontrado = alunos.find((a) => a.codigo_qr.toLowerCase() === codigoLido.trim().toLowerCase());
       if (!encontrado) {
         setFeedback(null);
         setErroPortaria(`Código QR "${codigoLido}" não encontrado neste ginásio.`);
@@ -156,9 +153,7 @@ export function PortariaPage({
       .slice(0, 6);
   }, [alunos, busca]);
 
-  const planoDoFeedback = feedback
-    ? planos.find((p) => p.id === feedback.aluno.plano_id)
-    : undefined;
+  const planoDoFeedback = feedback ? planos.find((p) => p.id === feedback.aluno.plano_id) : undefined;
 
   return (
     <div className="space-y-5">
@@ -506,7 +501,11 @@ export function PortariaPage({
                         }`}
                       >
                         {c.aluno?.foto_url ? (
-                          <img src={c.aluno.foto_url} alt={nomeAluno} className="h-full w-full object-cover" />
+                          <img
+                            src={c.aluno.foto_url}
+                            alt={nomeAluno}
+                            className="h-full w-full object-cover"
+                          />
                         ) : (
                           obterIniciais(nomeAluno)
                         )}
@@ -516,7 +515,7 @@ export function PortariaPage({
                         <p className="truncate text-xs text-muted">
                           {c.motivo_excecao
                             ? `Exceção: ${c.motivo_excecao}`
-                            : c.aluno?.codigo_qr ?? "Portaria QR"}
+                            : (c.aluno?.codigo_qr ?? "Portaria QR")}
                         </p>
                       </div>
                     </div>

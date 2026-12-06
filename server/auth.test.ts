@@ -27,11 +27,7 @@ describe("signed session tokens (HMAC-SHA256)", () => {
   const secret = "test-secret-with-at-least-32-characters-long";
 
   it("signs and verifies a valid session payload", () => {
-    const token = signSessionToken(
-      { sub: "user-1", gid: "gym-1", role: "dono" },
-      secret,
-      3600,
-    );
+    const token = signSessionToken({ sub: "user-1", gid: "gym-1", role: "dono" }, secret, 3600);
     const decoded = verifySessionToken(token, secret);
 
     expect(decoded).not.toBeNull();

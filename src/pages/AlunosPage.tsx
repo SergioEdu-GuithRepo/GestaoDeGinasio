@@ -1,4 +1,3 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   AlertTriangle,
   Camera,
@@ -13,17 +12,18 @@ import {
   Search,
   Send,
   TrendingUp,
-  UserX,
   Users,
+  UserX,
   X,
   XCircle,
 } from "lucide-react";
+import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { ModalDialog } from "../components/ModalDialog";
 import { PlanSelector } from "../components/PlanSelector";
 import { SegmentedControl, type SegmentedOption } from "../components/SegmentedControl";
 import { ToastBanner } from "../components/ToastBanner";
-import { useCountUp } from "../hooks/useCountUp";
 import type { EditarAlunoInput, NovoAlunoInput } from "../hooks/useAcessoGym";
+import { useCountUp } from "../hooks/useCountUp";
 import {
   alunoEstaSumido,
   calcularStatusAluno,
@@ -45,7 +45,9 @@ interface AlunosPageProps {
   filtroInicial?: FiltroAluno | null;
   onLimparFiltroInicial?: () => void;
   abrirNovoModalSignal?: number;
-  onCriarAluno: (input: NovoAlunoInput) => Promise<{ aluno: Aluno; whatsappEnviado: boolean; aviso?: string }>;
+  onCriarAluno: (
+    input: NovoAlunoInput,
+  ) => Promise<{ aluno: Aluno; whatsappEnviado: boolean; aviso?: string }>;
   onAtualizarAluno: (alunoId: string, input: EditarAlunoInput) => Promise<Aluno>;
   onEnviarWhatsapp: (tipo: "cartao_qr" | "cobranca_manual", alunoId: string) => Promise<unknown>;
   onAbrirPagamentoAluno: (alunoId: string) => void;
@@ -104,13 +106,12 @@ export function AlunosPage({
   }, [abrirNovoModalSignal, planos]);
 
   useEffect(() => {
-    setCopiado(false);
+    if (alunoSelecionado) {
+      setCopiado(false);
+    }
   }, [alunoSelecionado]);
 
-  const fotoPreviewUrl = useMemo(
-    () => (fotoFile ? URL.createObjectURL(fotoFile) : null),
-    [fotoFile],
-  );
+  const fotoPreviewUrl = useMemo(() => (fotoFile ? URL.createObjectURL(fotoFile) : null), [fotoFile]);
 
   useEffect(() => {
     return () => {
@@ -224,8 +225,14 @@ export function AlunosPage({
       if (filtro === "ativos" && st.estado === "vencido") return false;
       if (filtro === "vence_breve" && st.estado !== "vence_breve") return false;
       if (filtro === "vencidos" && st.estado !== "vencido") return false;
-      if (filtro === "sumidos" && (st.estado === "vencido" || !alunoEstaSumido(a.ultimo_checkin))) return false;
-      if (q && !a.nome.toLowerCase().includes(q) && !a.codigo_qr.toLowerCase().includes(q) && !a.whatsapp.includes(q)) {
+      if (filtro === "sumidos" && (st.estado === "vencido" || !alunoEstaSumido(a.ultimo_checkin)))
+        return false;
+      if (
+        q &&
+        !a.nome.toLowerCase().includes(q) &&
+        !a.codigo_qr.toLowerCase().includes(q) &&
+        !a.whatsapp.includes(q)
+      ) {
         return false;
       }
       return true;
@@ -411,7 +418,8 @@ export function AlunosPage({
                     <div className="min-w-0">
                       <p className="truncate text-sm font-bold">{aluno.nome}</p>
                       <p className="truncate text-xs text-muted">
-                        {formatarWhatsappVisual(aluno.whatsapp)} • Vence {formatarDataPt(aluno.data_vencimento)}
+                        {formatarWhatsappVisual(aluno.whatsapp)} • Vence{" "}
+                        {formatarDataPt(aluno.data_vencimento)}
                       </p>
                     </div>
                   </button>
@@ -452,11 +460,7 @@ export function AlunosPage({
       </div>
 
       {/* Modal: Novo Aluno — compacto, limpo e sem excesso de texto */}
-      <ModalDialog
-        open={modalNovo}
-        title="Novo Aluno"
-        onClose={() => setModalNovo(false)}
-      >
+      <ModalDialog open={modalNovo} title="Novo Aluno" onClose={() => setModalNovo(false)}>
         <form onSubmit={handleCriar} className="space-y-4">
           {/* Foto Avatar + Nome na mesma linha */}
           <div className="flex items-start gap-3">
@@ -499,7 +503,6 @@ export function AlunosPage({
               <input
                 id="aluno-nome"
                 type="text"
-                autoFocus
                 autoComplete="name"
                 required
                 minLength={2}
@@ -572,7 +575,10 @@ export function AlunosPage({
           </label>
 
           {erroForm && (
-            <div role="alert" className="status-toast rounded-xl bg-red-500/12 p-3 text-xs font-semibold text-red-700 dark:text-red-300">
+            <div
+              role="alert"
+              className="status-toast rounded-xl bg-red-500/12 p-3 text-xs font-semibold text-red-700 dark:text-red-300"
+            >
               {erroForm}
             </div>
           )}
@@ -601,9 +607,7 @@ export function AlunosPage({
         open={Boolean(alunoSelecionado)}
         title={alunoSelecionado ? alunoSelecionado.nome : "Cartão QR"}
         subtitle={
-          alunoSelecionado
-            ? `Válido até ${formatarDataPt(alunoSelecionado.data_vencimento)}`
-            : undefined
+          alunoSelecionado ? `Válido até ${formatarDataPt(alunoSelecionado.data_vencimento)}` : undefined
         }
         onClose={() => setAlunoSelecionado(null)}
       >
@@ -788,7 +792,10 @@ export function AlunosPage({
             />
 
             {erroEdit && (
-              <div role="alert" className="status-toast rounded-xl bg-red-500/12 p-3 text-xs font-semibold text-red-700 dark:text-red-300">
+              <div
+                role="alert"
+                className="status-toast rounded-xl bg-red-500/12 p-3 text-xs font-semibold text-red-700 dark:text-red-300"
+              >
                 {erroEdit}
               </div>
             )}
@@ -808,7 +815,8 @@ export function AlunosPage({
                 {confirmarDesativar ? (
                   <div className="space-y-2">
                     <p className="text-xs font-semibold text-red-600 dark:text-red-400">
-                      Desativar {alunoEditando.nome}? O acesso QR será suspenso, mantendo o histórico do caixa.
+                      Desativar {alunoEditando.nome}? O acesso QR será suspenso, mantendo o histórico do
+                      caixa.
                     </p>
                     <div className="flex justify-center gap-2">
                       <button

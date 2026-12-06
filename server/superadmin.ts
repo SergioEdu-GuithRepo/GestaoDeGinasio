@@ -1,10 +1,5 @@
 import crypto from "node:crypto";
-import {
-  adicionarDiasIso,
-  hojeLuandaIso,
-  isoParaUtcMs,
-  normalizarWhatsappAngola,
-} from "../src/lib/angola";
+import { adicionarDiasIso, hojeLuandaIso, isoParaUtcMs, normalizarWhatsappAngola } from "../src/lib/angola";
 import type { SaasStatus, UserRole } from "../src/types/database";
 import { hashPassword } from "./auth";
 import { getSql, normalizarDataIso, normalizarTimestampIso } from "./db";
@@ -122,7 +117,9 @@ export function validarNovoGinasioInput(body: Record<string, unknown>): NovoGina
     throw new SuperAdminError(400, "Informe o nome do dono do ginásio (2 a 120 caracteres).");
   }
 
-  const dono_email = String(body.dono_email ?? "").trim().toLowerCase();
+  const dono_email = String(body.dono_email ?? "")
+    .trim()
+    .toLowerCase();
   if (!EMAIL_RE.test(dono_email) || dono_email.length > 254) {
     throw new SuperAdminError(400, "Informe um endereço de e-mail válido para o dono.");
   }
@@ -457,7 +454,9 @@ export async function criarUsuarioGinasio(
     throw new SuperAdminError(400, "Informe o nome do utilizador (2 a 120 caracteres).");
   }
 
-  const email = String(body.email ?? "").trim().toLowerCase();
+  const email = String(body.email ?? "")
+    .trim()
+    .toLowerCase();
   if (!EMAIL_RE.test(email) || email.length > 254) {
     throw new SuperAdminError(400, "Informe um e-mail válido.");
   }

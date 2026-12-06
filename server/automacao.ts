@@ -1,9 +1,4 @@
-import {
-  adicionarDiasIso,
-  formatarDataPt,
-  hojeLuandaIso,
-  normalizarWhatsappAngola,
-} from "../src/lib/angola";
+import { adicionarDiasIso, formatarDataPt, hojeLuandaIso, normalizarWhatsappAngola } from "../src/lib/angola";
 import { getSql, normalizarDataIso } from "./db";
 import { enviarTextoEvolution } from "./whatsapp";
 
@@ -231,8 +226,7 @@ export async function executarAutomacaoDiaria(acao: AcaoAutomacao, skipDelay = f
 
       if (vencIso === dataD3 || vencIso === hoje) {
         if (defaultInstance && numeroDono) {
-          const quando =
-            vencIso === hoje ? "vence *hoje*" : `vence em *3 dias* (${formatarDataPt(vencIso)})`;
+          const quando = vencIso === hoje ? "vence *hoje*" : `vence em *3 dias* (${formatarDataPt(vencIso)})`;
           const envio = await enviarTextoEvolution(
             evolutionUrl,
             evolutionApiKey,

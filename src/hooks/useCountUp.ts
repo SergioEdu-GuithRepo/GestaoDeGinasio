@@ -25,7 +25,7 @@ export function useCountUp(target: number, durationMs = 420): number {
 
     const step = (now: number) => {
       const progress = Math.min((now - startTime) / durationMs, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
+      const eased = 1 - (1 - progress) ** 3;
       const current = Math.round(startVal + (target - startVal) * eased);
       setDisplay(current);
 

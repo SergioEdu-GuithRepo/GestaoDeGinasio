@@ -2,7 +2,7 @@ import { normalizarWhatsappAngola } from "../src/lib/angola";
 import type { Aluno, Plano, UserRole } from "../src/types/database";
 import { hashPassword, validateDataUrl, verifyPassword } from "./auth";
 import { getSql, normalizarDataIso, normalizarTimestampIso } from "./db";
-import { gerarSenhaTemporaria, type CredenciaisGeradas, type SuperAdminUserItem } from "./superadmin";
+import { type CredenciaisGeradas, gerarSenhaTemporaria, type SuperAdminUserItem } from "./superadmin";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -116,15 +116,15 @@ export function validarEdicaoAlunoInput(body: Record<string, unknown>): EdicaoAl
   return result;
 }
 
-export function validarNovoRecepcionistaInput(
-  body: Record<string, unknown>,
-): NovoRecepcionistaValidated {
+export function validarNovoRecepcionistaInput(body: Record<string, unknown>): NovoRecepcionistaValidated {
   const nome = String(body.nome ?? "").trim();
   if (nome.length < 2 || nome.length > 120) {
     throw new GymManagementError(400, "Informe o nome do recepcionista (2 a 120 caracteres).");
   }
 
-  const email = String(body.email ?? "").trim().toLowerCase();
+  const email = String(body.email ?? "")
+    .trim()
+    .toLowerCase();
   if (!EMAIL_RE.test(email) || email.length > 254) {
     throw new GymManagementError(400, "Informe um endereço de e-mail válido.");
   }
@@ -145,10 +145,7 @@ export function validarAlteracaoSenhaInput(body: Record<string, unknown>): Alter
     throw new GymManagementError(400, "Informe a palavra-passe atual.");
   }
   if (newPassword.length < 6 || newPassword.length > 128) {
-    throw new GymManagementError(
-      400,
-      "A nova palavra-passe deve ter pelo menos 6 caracteres (máximo 128).",
-    );
+    throw new GymManagementError(400, "A nova palavra-passe deve ter pelo menos 6 caracteres (máximo 128).");
   }
   if (currentPassword === newPassword) {
     throw new GymManagementError(400, "A nova palavra-passe deve ser diferente da atual.");
@@ -196,10 +193,7 @@ function mapAlunoRow(r: Record<string, unknown>): Aluno {
   };
 }
 
-export async function criarPlanoGinasio(
-  ginasioId: string,
-  body: Record<string, unknown>,
-): Promise<Plano> {
+export async function criarPlanoGinasio(ginasioId: string, body: Record<string, unknown>): Promise<Plano> {
   await assertGinasioAtivo(ginasioId);
   const input = validarPlanoInput(body);
   const sql = getSql();
@@ -232,7 +226,7 @@ export async function atualizarPlanoGinasio(
   }
 
   const nextAtivo = body.ativo !== undefined ? Boolean(body.ativo) : Boolean(current.ativo);
-  if (!nextAtivo && Boolean(current.ativo)) {
+  if (!nextAtivo && current.ativo) {
     const others = await sql`
       select count(*)::int as total
       from public.planos

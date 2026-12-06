@@ -1,4 +1,3 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   AlertTriangle,
   BarChart3,
@@ -15,10 +14,11 @@ import {
   Wifi,
   WifiOff,
 } from "lucide-react";
+import { type FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import {
   DonutBreakdownChart,
-  TrendBarChart,
   type DonutSlice,
+  TrendBarChart,
   type TrendBarItem,
 } from "../components/AnalyticsCharts";
 import { EquipaManagerSection, PlanosManagerSection } from "../components/GymConfigSections";
@@ -26,7 +26,6 @@ import { SegmentedControl, type SegmentedOption } from "../components/SegmentedC
 import { Skeleton } from "../components/Skeletons";
 import { ToastBanner } from "../components/ToastBanner";
 import { useCountUp } from "../hooks/useCountUp";
-import type { WhatsappConnectResponse, WhatsappInstanceStatusResponse } from "../lib/api";
 import {
   alunoEstaSumido,
   calcularResumoCaixa,
@@ -36,6 +35,7 @@ import {
   formatarKwanza,
   hojeLuandaIso,
 } from "../lib/angola";
+import type { WhatsappConnectResponse, WhatsappInstanceStatusResponse } from "../lib/api";
 import type { Aluno, Checkin, Ginasio, Pagamento, Perfil, Plano } from "../types/database";
 import type { FiltroAluno } from "./AlunosPage";
 
@@ -420,7 +420,8 @@ export function DashboardPage({
               {formatarKwanza(caixaAnim)}
             </p>
             <p className="mt-1.5 text-xs font-medium text-[#c8e6c9]/75">
-              Assinatura até <strong className="tabular-nums text-white">{formatarDataPt(ginasio.vencimento_saas)}</strong>
+              Assinatura até{" "}
+              <strong className="tabular-nums text-white">{formatarDataPt(ginasio.vencimento_saas)}</strong>
             </p>
           </div>
 
@@ -438,9 +439,7 @@ export function DashboardPage({
         <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-white/10 pt-3.5">
           <div className="rounded-2xl bg-white/[0.07] px-3 py-2">
             <p className="text-[11px] font-medium text-[#c8e6c9]/75">Dinheiro na Rua</p>
-            <p className="tabular-nums mt-0.5 text-sm font-extrabold text-white">
-              {formatarKwanza(ruaAnim)}
-            </p>
+            <p className="tabular-nums mt-0.5 text-sm font-extrabold text-white">{formatarKwanza(ruaAnim)}</p>
           </div>
           <div className="rounded-2xl bg-white/[0.07] px-3 py-2">
             <p className="text-[11px] font-medium text-[#c8e6c9]/75">Alunos em Dia</p>
@@ -647,7 +646,10 @@ export function DashboardPage({
             )}
 
             {wppErro && (
-              <div role="alert" className="status-toast rounded-2xl bg-red-500/12 p-3 text-xs font-semibold text-red-700 dark:text-red-300">
+              <div
+                role="alert"
+                className="status-toast rounded-2xl bg-red-500/12 p-3 text-xs font-semibold text-red-700 dark:text-red-300"
+              >
                 {wppErro}
               </div>
             )}
@@ -708,73 +710,76 @@ export function DashboardPage({
               </div>
             </div>
 
-          <form onSubmit={handleSalvarConfig} className="space-y-4">
-            {isSuperAdmin && (
+            <form onSubmit={handleSalvarConfig} className="space-y-4">
+              {isSuperAdmin && (
+                <div>
+                  <label htmlFor="cfg-instance" className="mb-1 block text-sm font-bold">
+                    Nome da Instância na Evolution API
+                  </label>
+                  <span id="cfg-inst-hint" className="mb-1.5 block text-xs text-muted">
+                    Apenas Superadmin — ex.: gym-forca-luanda
+                  </span>
+                  <input
+                    id="cfg-instance"
+                    type="text"
+                    aria-describedby="cfg-inst-hint"
+                    value={evolutionInstance}
+                    onChange={(e) => setEvolutionInstance(e.target.value)}
+                    className="field-input"
+                    placeholder="Deixe vazio para gerar automaticamente"
+                  />
+                </div>
+              )}
+
               <div>
-                <label htmlFor="cfg-instance" className="mb-1 block text-sm font-bold">
-                  Nome da Instância na Evolution API
+                <label htmlFor="cfg-pagamento" className="mb-1 block text-sm font-bold">
+                  Dados de pagamento enviados nas cobranças WhatsApp
                 </label>
-                <span id="cfg-inst-hint" className="mb-1.5 block text-xs text-muted">
-                  Apenas Superadmin — ex.: gym-forca-luanda
-                </span>
-                <input
-                  id="cfg-instance"
-                  type="text"
-                  aria-describedby="cfg-inst-hint"
-                  value={evolutionInstance}
-                  onChange={(e) => setEvolutionInstance(e.target.value)}
+                <textarea
+                  id="cfg-pagamento"
+                  rows={2}
+                  value={dadosPagamento}
+                  onChange={(e) => setDadosPagamento(e.target.value)}
                   className="field-input"
-                  placeholder="Deixe vazio para gerar automaticamente"
+                  placeholder="MCX Express: 923 000 000 | IBAN BAI: AO06..."
                 />
               </div>
-            )}
 
-            <div>
-              <label htmlFor="cfg-pagamento" className="mb-1 block text-sm font-bold">
-                Dados de pagamento enviados nas cobranças WhatsApp
-              </label>
-              <textarea
-                id="cfg-pagamento"
-                rows={2}
-                value={dadosPagamento}
-                onChange={(e) => setDadosPagamento(e.target.value)}
-                className="field-input"
-                placeholder="MCX Express: 923 000 000 | IBAN BAI: AO06..."
-              />
-            </div>
-
-            <div>
-              <label htmlFor="cfg-tolerancia" className="mb-1 block text-sm font-bold">
-                Dias de tolerância na portaria (0 = bloqueia no 1º dia vencido)
-              </label>
-              <input
-                id="cfg-tolerancia"
-                type="number"
-                min={0}
-                max={15}
-                value={toleranciaDias}
-                onChange={(e) => setToleranciaDias(Number(e.target.value))}
-                className="field-input"
-              />
-            </div>
-
-            {erro && (
-              <div role="alert" className="status-toast rounded-2xl bg-red-500/12 p-3.5 text-sm font-semibold text-red-700 dark:text-red-300">
-                {erro}
+              <div>
+                <label htmlFor="cfg-tolerancia" className="mb-1 block text-sm font-bold">
+                  Dias de tolerância na portaria (0 = bloqueia no 1º dia vencido)
+                </label>
+                <input
+                  id="cfg-tolerancia"
+                  type="number"
+                  min={0}
+                  max={15}
+                  value={toleranciaDias}
+                  onChange={(e) => setToleranciaDias(Number(e.target.value))}
+                  className="field-input"
+                />
               </div>
-            )}
 
-            <div className="flex justify-center pt-1">
-              <button
-                type="submit"
-                disabled={salvando}
-                className="pressable pressable-lift inline-flex min-w-[160px] items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-6 py-2.5 text-sm font-extrabold text-white shadow-sm hover:brightness-110 disabled:opacity-50"
-              >
-                <Save className="h-4 w-4" aria-hidden="true" />
-                Guardar
-              </button>
-            </div>
-          </form>
+              {erro && (
+                <div
+                  role="alert"
+                  className="status-toast rounded-2xl bg-red-500/12 p-3.5 text-sm font-semibold text-red-700 dark:text-red-300"
+                >
+                  {erro}
+                </div>
+              )}
+
+              <div className="flex justify-center pt-1">
+                <button
+                  type="submit"
+                  disabled={salvando}
+                  className="pressable pressable-lift inline-flex min-w-[160px] items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-6 py-2.5 text-sm font-extrabold text-white shadow-sm hover:brightness-110 disabled:opacity-50"
+                >
+                  <Save className="h-4 w-4" aria-hidden="true" />
+                  Guardar
+                </button>
+              </div>
+            </form>
           </section>
 
           <hr className="border-[var(--border-color)]" />

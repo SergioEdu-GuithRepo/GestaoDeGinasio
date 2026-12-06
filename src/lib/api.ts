@@ -149,12 +149,7 @@ export function apiEnviarWhatsapp(
   });
 }
 
-export type WhatsappConnectionState =
-  | "open"
-  | "connecting"
-  | "close"
-  | "not_found"
-  | "unconfigured";
+type WhatsappConnectionState = "open" | "connecting" | "close" | "not_found" | "unconfigured";
 
 export interface WhatsappInstanceStatusResponse {
   evolutionConfigured: boolean;
@@ -200,7 +195,7 @@ export interface SuperAdminGymItem {
   dono_email: string | null;
 }
 
-export interface SuperAdminResumo {
+interface SuperAdminResumo {
   totalGinasios: number;
   ativos: number;
   bloqueados: number;
@@ -389,9 +384,7 @@ export function apiAlterarEstadoRecepcionista(
   });
 }
 
-export function apiResetSenhaRecepcionista(
-  usuarioId: string,
-): Promise<{ credenciais: CredenciaisGeradas }> {
+export function apiResetSenhaRecepcionista(usuarioId: string): Promise<{ credenciais: CredenciaisGeradas }> {
   return apiRequest(`/api/equipa/${encodeURIComponent(usuarioId)}/reset-password`, {
     method: "POST",
     body: JSON.stringify({}),

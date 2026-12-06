@@ -31,8 +31,8 @@ export function BloqueadoPage({ ginasio, onSair }: BloqueadoPageProps) {
             </strong>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-muted">
-            Os dados dos seus alunos continuam salvos com segurança. Assim que enviar o comprovativo de renovação,
-            reativamos em menos de 5 minutos.
+            Os dados dos seus alunos continuam salvos com segurança. Assim que enviar o comprovativo de
+            renovação, reativamos em menos de 5 minutos.
           </p>
         </div>
 

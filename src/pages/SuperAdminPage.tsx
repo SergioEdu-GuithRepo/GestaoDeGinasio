@@ -1,4 +1,3 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   Ban,
   Bot,
@@ -20,26 +19,12 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
+import { type FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { ModalDialog } from "../components/ModalDialog";
 import { SegmentedControl, type SegmentedOption } from "../components/SegmentedControl";
 import { GymListSkeleton, UsersListSkeleton } from "../components/Skeletons";
 import { ToastBanner } from "../components/ToastBanner";
 import { useCountUp } from "../hooks/useCountUp";
-import {
-  apiAdminAtualizarGinasio,
-  apiAdminCriarGinasio,
-  apiAdminCriarUsuario,
-  apiAdminExecutarAutomacao,
-  apiAdminListarUsuarios,
-  apiAdminOverview,
-  apiAdminResetPassword,
-  type AcaoAutomacaoClient,
-  type AutomacaoResumoResponse,
-  type CredenciaisGeradas,
-  type SuperAdminGymItem,
-  type SuperAdminOverview,
-  type SuperAdminUserItem,
-} from "../lib/api";
 import {
   formatarDataPt,
   formatarKwanza,
@@ -47,6 +32,21 @@ import {
   hojeLuandaIso,
   isoParaUtcMs,
 } from "../lib/angola";
+import {
+  type AcaoAutomacaoClient,
+  type AutomacaoResumoResponse,
+  apiAdminAtualizarGinasio,
+  apiAdminCriarGinasio,
+  apiAdminCriarUsuario,
+  apiAdminExecutarAutomacao,
+  apiAdminListarUsuarios,
+  apiAdminOverview,
+  apiAdminResetPassword,
+  type CredenciaisGeradas,
+  type SuperAdminGymItem,
+  type SuperAdminOverview,
+  type SuperAdminUserItem,
+} from "../lib/api";
 
 type AbaSuperAdmin = "todos" | "ativos" | "alerta" | "automacoes";
 
@@ -147,9 +147,7 @@ function CredenciaisBox({
         </p>
         <p>
           <span className="text-muted">Palavra-passe:</span>{" "}
-          <strong className="font-mono text-emerald-700 dark:text-emerald-300">
-            {credenciais.password}
-          </strong>
+          <strong className="font-mono text-emerald-700 dark:text-emerald-300">{credenciais.password}</strong>
         </p>
       </div>
 
@@ -159,7 +157,11 @@ function CredenciaisBox({
           onClick={() => void handleCopiar()}
           className="pressable inline-flex items-center gap-1.5 rounded-xl bg-[var(--brand)] px-4 py-2 text-xs font-extrabold text-white"
         >
-          {copiado ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
+          {copiado ? (
+            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+          ) : (
+            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+          )}
           {copiado ? "Copiado!" : "Copiar texto"}
         </button>
 
@@ -313,9 +315,7 @@ export function SuperAdminPage() {
     try {
       const res = await apiAdminAtualizarGinasio(gym.id, { renovar_dias: 30 });
       await carregarOverview();
-      setFeedback(
-        `${gym.nome} renovado (+30 dias) até ${formatarDataPt(res.ginasio.vencimento_saas)}.`,
-      );
+      setFeedback(`${gym.nome} renovado (+30 dias) até ${formatarDataPt(res.ginasio.vencimento_saas)}.`);
     } catch (err) {
       setErro(err instanceof Error ? err.message : "Falha ao renovar assinatura.");
     } finally {
@@ -489,9 +489,7 @@ export function SuperAdminPage() {
             <p className="text-[11px] font-medium text-[#c8e6c9]/75">Ginásios Clientes</p>
             <p className="tabular-nums mt-0.5 text-sm font-extrabold text-white">
               {resumo?.totalGinasios ?? 0}{" "}
-              <span className="font-semibold text-[#c8e6c9]/75">
-                • {resumo?.totalAlunos ?? 0} alunos
-              </span>
+              <span className="font-semibold text-[#c8e6c9]/75">• {resumo?.totalAlunos ?? 0} alunos</span>
             </p>
           </div>
           <div className="rounded-2xl bg-white/[0.07] px-3 py-2">
@@ -519,7 +517,10 @@ export function SuperAdminPage() {
       <ToastBanner message={feedback} onDismiss={() => setFeedback(null)} />
 
       {erro && (
-        <div role="alert" className="status-toast rounded-2xl bg-red-500/12 p-3 text-xs font-semibold text-red-700 dark:text-red-300">
+        <div
+          role="alert"
+          className="status-toast rounded-2xl bg-red-500/12 p-3 text-xs font-semibold text-red-700 dark:text-red-300"
+        >
           {erro}
         </div>
       )}
@@ -542,7 +543,8 @@ export function SuperAdminPage() {
             <div>
               <h3 className="text-base font-extrabold tracking-tight">Automações WhatsApp & SaaS</h3>
               <p className="text-xs text-muted">
-                Correm automaticamente em produção (hora de Luanda). Use o botão apenas para testar ou rodar agora.
+                Correm automaticamente em produção (hora de Luanda). Use o botão apenas para testar ou rodar
+                agora.
               </p>
             </div>
           </div>
@@ -578,65 +580,64 @@ export function SuperAdminPage() {
             })}
           </ul>
 
-          {resultadoRobo && (() => {
-            const info = AUTOMACOES_INFO.find((a) => a.acao === resultadoRobo.acao);
-            const semPendencias =
-              resultadoRobo.enviados === 0 &&
-              resultadoRobo.bloqueados === 0 &&
-              resultadoRobo.erros === 0;
+          {resultadoRobo &&
+            (() => {
+              const info = AUTOMACOES_INFO.find((a) => a.acao === resultadoRobo.acao);
+              const semPendencias =
+                resultadoRobo.enviados === 0 && resultadoRobo.bloqueados === 0 && resultadoRobo.erros === 0;
 
-            return (
-              <div
-                role="status"
-                className="status-toast rounded-2xl border border-emerald-600/30 bg-emerald-600/8 p-4 space-y-3"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-xs font-extrabold text-emerald-800 dark:text-emerald-300">
-                    <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{info?.titulo ?? "Automação"} concluída</span>
+              return (
+                <div
+                  role="status"
+                  className="status-toast rounded-2xl border border-emerald-600/30 bg-emerald-600/8 p-4 space-y-3"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs font-extrabold text-emerald-800 dark:text-emerald-300">
+                      <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{info?.titulo ?? "Automação"} concluída</span>
+                    </div>
+                    <span className="tabular-nums text-[11px] font-semibold text-muted">
+                      {formatarDataPt(resultadoRobo.hoje)}
+                    </span>
                   </div>
-                  <span className="tabular-nums text-[11px] font-semibold text-muted">
-                    {formatarDataPt(resultadoRobo.hoje)}
-                  </span>
+
+                  <div className="grid grid-cols-3 gap-2 text-center">
+                    <div className="rounded-xl bg-[var(--bg-card)]/80 px-2.5 py-2">
+                      <p className="tabular-nums text-base font-extrabold text-emerald-700 dark:text-emerald-300">
+                        {resultadoRobo.enviados}
+                      </p>
+                      <p className="text-[11px] font-semibold text-muted">Enviados</p>
+                    </div>
+                    <div className="rounded-xl bg-[var(--bg-card)]/80 px-2.5 py-2">
+                      <p className="tabular-nums text-base font-extrabold text-amber-700 dark:text-amber-300">
+                        {resultadoRobo.bloqueados}
+                      </p>
+                      <p className="text-[11px] font-semibold text-muted">Bloqueados</p>
+                    </div>
+                    <div className="rounded-xl bg-[var(--bg-card)]/80 px-2.5 py-2">
+                      <p
+                        className={`tabular-nums text-base font-extrabold ${
+                          resultadoRobo.erros > 0
+                            ? "text-red-600 dark:text-red-400"
+                            : "text-[var(--text-primary)]"
+                        }`}
+                      >
+                        {resultadoRobo.erros}
+                      </p>
+                      <p className="text-[11px] font-semibold text-muted">Erros</p>
+                    </div>
+                  </div>
+
+                  <p className="text-xs text-muted">
+                    {semPendencias
+                      ? "Nenhuma pendência encontrada para hoje — todos os registos estão em dia."
+                      : resultadoRobo.erros > 0
+                        ? "Alguns envios falharam. Verifique se o WhatsApp está conectado."
+                        : "Mensagens enviadas com sucesso pelo WhatsApp."}
+                  </p>
                 </div>
-
-                <div className="grid grid-cols-3 gap-2 text-center">
-                  <div className="rounded-xl bg-[var(--bg-card)]/80 px-2.5 py-2">
-                    <p className="tabular-nums text-base font-extrabold text-emerald-700 dark:text-emerald-300">
-                      {resultadoRobo.enviados}
-                    </p>
-                    <p className="text-[11px] font-semibold text-muted">Enviados</p>
-                  </div>
-                  <div className="rounded-xl bg-[var(--bg-card)]/80 px-2.5 py-2">
-                    <p className="tabular-nums text-base font-extrabold text-amber-700 dark:text-amber-300">
-                      {resultadoRobo.bloqueados}
-                    </p>
-                    <p className="text-[11px] font-semibold text-muted">Bloqueados</p>
-                  </div>
-                  <div className="rounded-xl bg-[var(--bg-card)]/80 px-2.5 py-2">
-                    <p
-                      className={`tabular-nums text-base font-extrabold ${
-                        resultadoRobo.erros > 0
-                          ? "text-red-600 dark:text-red-400"
-                          : "text-[var(--text-primary)]"
-                      }`}
-                    >
-                      {resultadoRobo.erros}
-                    </p>
-                    <p className="text-[11px] font-semibold text-muted">Erros</p>
-                  </div>
-                </div>
-
-                <p className="text-xs text-muted">
-                  {semPendencias
-                    ? "Nenhuma pendência encontrada para hoje — todos os registos estão em dia."
-                    : resultadoRobo.erros > 0
-                      ? "Alguns envios falharam. Verifique se o WhatsApp está conectado."
-                      : "Mensagens enviadas com sucesso pelo WhatsApp."}
-                </p>
-              </div>
-            );
-          })()}
+              );
+            })()}
         </section>
       ) : (
         <section key={aba} className="tab-panel-enter space-y-3">
@@ -678,9 +679,7 @@ export function SuperAdminPage() {
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <h3 className="truncate text-sm font-extrabold tracking-tight">
-                            {gym.nome}
-                          </h3>
+                          <h3 className="truncate text-sm font-extrabold tracking-tight">{gym.nome}</h3>
                           {bloqueado ? (
                             <Ban className="h-4 w-4 shrink-0 text-red-500" aria-label="Bloqueado" />
                           ) : emAlerta ? (
@@ -927,7 +926,10 @@ export function SuperAdminPage() {
             </div>
 
             {erroNovoGym && (
-              <div role="alert" className="status-toast rounded-2xl bg-red-500/12 p-3 text-xs font-semibold text-red-700 dark:text-red-300">
+              <div
+                role="alert"
+                className="status-toast rounded-2xl bg-red-500/12 p-3 text-xs font-semibold text-red-700 dark:text-red-300"
+              >
                 {erroNovoGym}
               </div>
             )}
@@ -964,7 +966,10 @@ export function SuperAdminPage() {
             )}
 
             {erroGerir && (
-              <div role="alert" className="status-toast rounded-2xl bg-red-500/12 p-3 text-xs font-semibold text-red-700 dark:text-red-300">
+              <div
+                role="alert"
+                className="status-toast rounded-2xl bg-red-500/12 p-3 text-xs font-semibold text-red-700 dark:text-red-300"
+              >
                 {erroGerir}
               </div>
             )}

@@ -1,5 +1,5 @@
-import { adicionarDiasIso, hojeLuandaIso } from "./angola";
 import type { Aluno, Checkin, Ginasio, Pagamento, Perfil, Plano } from "../types/database";
+import { adicionarDiasIso, hojeLuandaIso } from "./angola";
 
 export interface DemoData {
   ginasio: Ginasio;
@@ -35,9 +35,30 @@ export function criarDadosDemo(): DemoData {
   };
 
   const planos: Plano[] = [
-    { id: "plano-mensal", ginasio_id: ginasioId, nome: "Mensal Musculação", valor_kz: 15000, duracao_dias: 30, ativo: true },
-    { id: "plano-trimestral", ginasio_id: ginasioId, nome: "Trimestral VIP", valor_kz: 40000, duracao_dias: 90, ativo: true },
-    { id: "plano-diaria", ginasio_id: ginasioId, nome: "Diária Avulsa", valor_kz: 2000, duracao_dias: 1, ativo: true },
+    {
+      id: "plano-mensal",
+      ginasio_id: ginasioId,
+      nome: "Mensal Musculação",
+      valor_kz: 15000,
+      duracao_dias: 30,
+      ativo: true,
+    },
+    {
+      id: "plano-trimestral",
+      ginasio_id: ginasioId,
+      nome: "Trimestral VIP",
+      valor_kz: 40000,
+      duracao_dias: 90,
+      ativo: true,
+    },
+    {
+      id: "plano-diaria",
+      ginasio_id: ginasioId,
+      nome: "Diária Avulsa",
+      valor_kz: 2000,
+      duracao_dias: 1,
+      ativo: true,
+    },
   ];
 
   const alunos: Aluno[] = [

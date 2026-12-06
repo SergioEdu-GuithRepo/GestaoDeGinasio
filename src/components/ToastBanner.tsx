@@ -1,6 +1,6 @@
+import { Check, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Check, X } from "lucide-react";
 
 interface ToastBannerProps {
   message: string | null;
@@ -10,11 +10,7 @@ interface ToastBannerProps {
 
 const EXIT_ANIMATION_MS = 190;
 
-export function ToastBanner({
-  message,
-  onDismiss,
-  durationMs = 4000,
-}: ToastBannerProps) {
+export function ToastBanner({ message, onDismiss, durationMs = 4000 }: ToastBannerProps) {
   const [exiting, setExiting] = useState(false);
   const [paused, setPaused] = useState(false);
   const remainingRef = useRef(durationMs);
@@ -98,9 +94,7 @@ export function ToastBanner({
             <Check className="h-4 w-4 stroke-[2.6]" aria-hidden="true" />
           </span>
 
-          <p className="min-w-0 flex-1 text-[13px] font-semibold leading-snug text-[#eef7f0]">
-            {message}
-          </p>
+          <p className="min-w-0 flex-1 text-[13px] font-semibold leading-snug text-[#eef7f0]">{message}</p>
 
           <button
             type="button"

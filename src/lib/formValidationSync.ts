@@ -5,8 +5,7 @@
 export function initFormValidationSync(): void {
   if (typeof document === "undefined") return;
 
-  const supportsUserInvalid =
-    typeof CSS !== "undefined" && CSS.supports("selector(:user-invalid)");
+  const supportsUserInvalid = typeof CSS !== "undefined" && CSS.supports("selector(:user-invalid)");
 
   const announcer = document.createElement("div");
   announcer.setAttribute("aria-live", "polite");
@@ -22,9 +21,7 @@ export function initFormValidationSync(): void {
   const linkError = (el: HTMLElement, shown: boolean) => {
     const errorId = el.dataset.error;
     if (!errorId) return;
-    const ids = (el.getAttribute("aria-describedby") || "")
-      .split(/\s+/)
-      .filter((id) => id && id !== errorId);
+    const ids = (el.getAttribute("aria-describedby") || "").split(/\s+/).filter((id) => id && id !== errorId);
     if (shown) ids.push(errorId);
     if (ids.length) el.setAttribute("aria-describedby", ids.join(" "));
     else el.removeAttribute("aria-describedby");
@@ -44,7 +41,13 @@ export function initFormValidationSync(): void {
   };
 
   const syncAria = (target: EventTarget | null, shouldAnnounce = false) => {
-    if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement)) {
+    if (
+      !(
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLSelectElement ||
+        target instanceof HTMLTextAreaElement
+      )
+    ) {
       return;
     }
 

@@ -1,11 +1,6 @@
 import crypto from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import {
-  adicionarDiasIso,
-  gerarCodigoQr,
-  hojeLuandaIso,
-  normalizarWhatsappAngola,
-} from "../src/lib/angola";
+import { adicionarDiasIso, gerarCodigoQr, hojeLuandaIso, normalizarWhatsappAngola } from "../src/lib/angola";
 import type { Aluno, Checkin, Ginasio, Pagamento, PaymentMethod, Perfil, Plano } from "../src/types/database";
 import {
   clearSessionCookie,
@@ -17,14 +12,8 @@ import {
   verifyPassword,
   verifySessionToken,
 } from "./auth";
-import {
-  getAuthSecret,
-  getSql,
-  isNeonConfigured,
-  normalizarDataIso,
-  normalizarTimestampIso,
-} from "./db";
-import { executarAutomacaoDiaria, type AcaoAutomacao } from "./automacao";
+import { type AcaoAutomacao, executarAutomacaoDiaria } from "./automacao";
+import { getAuthSecret, getSql, isNeonConfigured, normalizarDataIso, normalizarTimestampIso } from "./db";
 import {
   alterarEstadoRecepcionista,
   alterarPropriaSenha,
@@ -36,6 +25,7 @@ import {
   listarEquipaGinasio,
   redefinirSenhaRecepcionista,
 } from "./gymManagement";
+import { captureServerException, createRequestId, logApiEvent } from "./observability";
 import {
   atualizarGinasioSuperAdmin,
   criarGinasioComDono,
@@ -370,9 +360,25 @@ function verifyCronSecret(req: IncomingMessage): boolean {
 }
 
 export async function handleApiRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  const startedAt = Date.now();
+  const requestId = createRequestId();
+  res.setHeader("X-Request-Id", requestId);
+
   const method = (req.method || "GET").toUpperCase();
   const fullUrl = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
   const pathname = fullUrl.pathname.replace(/\/+$/, "") || "/";
+
+  res.once("finish", () => {
+    const status = res.statusCode || 200;
+    logApiEvent({
+      level: status >= 500 ? "error" : status >= 400 ? "warn" : "info",
+      requestId,
+      method,
+      path: pathname,
+      status,
+      durationMs: Date.now() - startedAt,
+    });
+  });
 
   try {
     // 1. Health check (informa ao frontend se DATABASE_URL está configurada)
@@ -394,7 +400,9 @@ export async function handleApiRequest(req: IncomingMessage, res: ServerResponse
     // 3. Login com email + palavra-passe (scrypt no Neon)
     if (pathname === "/api/auth/login" && method === "POST") {
       const body = await readJsonBody(req);
-      const email = String(body.email ?? "").trim().toLowerCase();
+      const email = String(body.email ?? "")
+        .trim()
+        .toLowerCase();
       const password = String(body.password ?? "");
 
       if (!email || password.length < 6) {
@@ -644,8 +652,7 @@ export async function handleApiRequest(req: IncomingMessage, res: ServerResponse
       let updated: Record<string, unknown>[];
 
       if (user.role === "superadmin" && "evolution_instance" in body) {
-        const rawInstance =
-          typeof body.evolution_instance === "string" ? body.evolution_instance.trim() : "";
+        const rawInstance = typeof body.evolution_instance === "string" ? body.evolution_instance.trim() : "";
         const evolutionInstance = rawInstance ? rawInstance.slice(0, 80) : null;
         if (evolutionInstance && !/^[a-zA-Z0-9_-]{3,80}$/.test(evolutionInstance)) {
           throw new HttpError(
@@ -875,12 +882,7 @@ export async function handleApiRequest(req: IncomingMessage, res: ServerResponse
         if (typeof body.ativo !== "boolean") {
           throw new HttpError(400, "Campo 'ativo' (boolean) obrigatório.");
         }
-        const usuario = await alterarEstadoRecepcionista(
-          user.ginasio_id,
-          user.id,
-          usuarioId,
-          body.ativo,
-        );
+        const usuario = await alterarEstadoRecepcionista(user.ginasio_id, user.id, usuarioId, body.ativo);
         return sendJson(res, 200, { usuario });
       }
 
@@ -913,6 +915,9 @@ export async function handleApiRequest(req: IncomingMessage, res: ServerResponse
     }
     const message = err instanceof Error ? err.message : "Erro interno no servidor.";
     const status = message.includes("Ginásio") || message.includes("permissão") ? 403 : 500;
+    if (status >= 500) {
+      captureServerException(err, { requestId, method, path: pathname, status });
+    }
     return sendJson(res, status, { error: message });
   }
 }

@@ -11,6 +11,7 @@ export function Skeleton({ className = "" }: SkeletonProps) {
 export function AppShellSkeleton() {
   return (
     <div
+      role="status"
       aria-busy="true"
       aria-label="A carregar AcessoGym"
       className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pt-4 pb-24"
@@ -87,7 +88,7 @@ export function AppShellSkeleton() {
 
 export function PageTabSkeleton() {
   return (
-    <div aria-busy="true" aria-label="A carregar secção" className="space-y-5">
+    <div role="status" aria-busy="true" aria-label="A carregar secção" className="space-y-5">
       <div className="surface-hero rounded-[26px] p-5 opacity-85">
         <div className="flex items-center gap-2.5">
           <Skeleton className="h-8 w-8 rounded-full opacity-35" />
@@ -122,6 +123,7 @@ export function PageTabSkeleton() {
 export function QrScannerSkeleton() {
   return (
     <div
+      role="status"
       aria-busy="true"
       aria-label="A iniciar leitor QR"
       className="relative flex h-64 flex-col items-center justify-center gap-3 overflow-hidden rounded-3xl border border-[#2d6a4f]/40 bg-[#0d2217]"
@@ -139,7 +141,12 @@ export function QrScannerSkeleton() {
 
 export function GymListSkeleton() {
   return (
-    <div aria-busy="true" aria-label="A carregar ginásios" className="divide-y divide-[var(--border-color)]">
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="A carregar ginásios"
+      className="divide-y divide-[var(--border-color)]"
+    >
       {[0, 1, 2].map((i) => (
         <div key={i} className="space-y-3 py-4">
           <div className="flex items-start justify-between gap-3">
@@ -166,7 +173,12 @@ export function GymListSkeleton() {
 
 export function UsersListSkeleton() {
   return (
-    <div aria-busy="true" aria-label="A carregar equipa" className="divide-y divide-[var(--border-color)]">
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="A carregar equipa"
+      className="divide-y divide-[var(--border-color)]"
+    >
       {[0, 1].map((i) => (
         <div key={i} className="flex items-center justify-between gap-3 py-3">
           <div className="space-y-1.5">

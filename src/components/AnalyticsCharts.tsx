@@ -57,7 +57,8 @@ export function DonutBreakdownChart({
     });
 
   const shownCenterValue = activeSlice
-    ? activeSlice.formattedValue ?? (formatSliceValue ? formatSliceValue(activeSlice.value) : String(activeSlice.value))
+    ? (activeSlice.formattedValue ??
+      (formatSliceValue ? formatSliceValue(activeSlice.value) : String(activeSlice.value)))
     : centerValue;
   const shownCenterLabel = activeSlice ? activeSlice.label : centerLabel;
 
@@ -209,7 +210,10 @@ export function TrendBarChart({ items, axisFormatter }: TrendBarChartProps) {
     <div className="relative pt-8">
       <div className="flex items-end gap-3">
         {/* Bars grid */}
-        <div className="grid flex-1 grid-cols-4 items-end gap-2.5 sm:gap-3.5" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+        <div
+          className="grid flex-1 grid-cols-4 items-end gap-2.5 sm:gap-3.5"
+          style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
+        >
           {items.map((item) => {
             const ratio = Math.max(0.14, item.value / maxVal);
             const isActive = item.id === activeId;
