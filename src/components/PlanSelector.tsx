@@ -85,7 +85,7 @@ export function PlanSelector({
                   {ativo && (
                     <span
                       aria-hidden="true"
-                      className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[var(--brand)] text-white"
+                      className="icon-pop flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[var(--brand)] text-white"
                     >
                       <Check className="h-2.5 w-2.5 stroke-[3]" />
                     </span>

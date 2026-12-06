@@ -11,6 +11,7 @@ import {
   EyeOff,
   FileCheck2,
   Landmark,
+  Loader2,
   Search,
   Smartphone,
   TrendingUp,
@@ -20,6 +21,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { type FormEvent, useEffect, useId, useMemo, useState } from "react";
+import { AnimatedPresence } from "../components/AnimatedPresence";
 import { ModalDialog } from "../components/ModalDialog";
 import { PlanSelector } from "../components/PlanSelector";
 import { ToastBanner } from "../components/ToastBanner";
@@ -396,7 +398,7 @@ export function CaixaPage({
                       </span>
                       {ativo && (
                         <Check
-                          className="h-3.5 w-3.5 shrink-0 stroke-[2.8] text-[var(--brand-ink)]"
+                          className="icon-pop h-3.5 w-3.5 shrink-0 stroke-[2.8] text-[var(--brand-ink)]"
                           aria-hidden="true"
                         />
                       )}
@@ -407,9 +409,9 @@ export function CaixaPage({
             </div>
           </fieldset>
 
-          {/* 4. COMPROVATIVO — Refined Upload Card with Attached State + Remove */}
-          {(metodo === "transferencia" || metodo === "express") && (
-            <div className="status-toast">
+          {/* 4. COMPROVATIVO — Entrada e saída suaves ao alternar método digital */}
+          <AnimatedPresence show={metodo === "transferencia" || metodo === "express"} variant="slide">
+            <div>
               <span className="mb-2 block text-[11px] font-extrabold tracking-wider text-muted uppercase">
                 Comprovativo (opcional)
               </span>
@@ -457,7 +459,7 @@ export function CaixaPage({
                 className="visually-hidden"
               />
             </div>
-          )}
+          </AnimatedPresence>
 
           {/* 5. LIVE RENEWAL PREVIEW STRIP */}
           {alunoSelecionado && planoSelecionado && novaValidadePreview && (
@@ -495,6 +497,7 @@ export function CaixaPage({
               disabled={salvando || !alunoSelecionado || !planoSelecionado}
               className="pressable pressable-lift inline-flex min-w-[220px] items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-7 py-3 text-sm font-extrabold text-white shadow-[0_8px_18px_-8px_rgba(18,53,36,0.45)] hover:brightness-110 disabled:opacity-45"
             >
+              {salvando && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
               <span className="tabular-nums">
                 {salvando
                   ? "A confirmar..."
@@ -502,7 +505,7 @@ export function CaixaPage({
                     ? `Confirmar ${formatarKwanza(planoSelecionado.valor_kz)}`
                     : "Confirmar pagamento"}
               </span>
-              {!salvando && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
+              {!salvando && <ArrowRight className="arrow-nudge h-4 w-4" aria-hidden="true" />}
             </button>
           </div>
         </form>

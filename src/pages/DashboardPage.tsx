@@ -21,6 +21,7 @@ import {
   TrendBarChart,
   type TrendBarItem,
 } from "../components/AnalyticsCharts";
+import { AnimatedPresence } from "../components/AnimatedPresence";
 import { EquipaManagerSection, PlanosManagerSection } from "../components/GymConfigSections";
 import { SegmentedControl, type SegmentedOption } from "../components/SegmentedControl";
 import { Skeleton } from "../components/Skeletons";
@@ -618,32 +619,34 @@ export function DashboardPage({
               )}
             </div>
 
-            {wppQr && (
-              <div className="status-toast surface-hero rounded-2xl p-5 text-center">
-                {wppQr.qrBase64 ? (
-                  <div className="mx-auto inline-block rounded-2xl bg-white p-3 shadow-md">
-                    <img
-                      src={wppQr.qrBase64}
-                      alt="QR Code para ligar o WhatsApp do ginásio"
-                      className="h-48 w-48"
-                    />
-                  </div>
-                ) : (
-                  <p className="py-4 text-xs text-[#d8f3dc]">
-                    A aguardar geração do QR Code na Evolution API...
-                  </p>
-                )}
+            <AnimatedPresence show={Boolean(wppQr)} variant="scale">
+              {wppQr && (
+                <div className="surface-hero rounded-2xl p-5 text-center">
+                  {wppQr.qrBase64 ? (
+                    <div className="mx-auto inline-block rounded-2xl bg-white p-3 shadow-md">
+                      <img
+                        src={wppQr.qrBase64}
+                        alt="QR Code para ligar o WhatsApp do ginásio"
+                        className="h-48 w-48"
+                      />
+                    </div>
+                  ) : (
+                    <p className="py-4 text-xs text-[#d8f3dc]">
+                      A aguardar geração do QR Code do WhatsApp...
+                    </p>
+                  )}
 
-                {wppQr.pairingCode && (
-                  <p className="mt-3 font-mono text-sm font-extrabold tracking-widest text-[#b7e4c7]">
-                    Código: {wppQr.pairingCode}
+                  {wppQr.pairingCode && (
+                    <p className="mt-3 font-mono text-sm font-extrabold tracking-widest text-[#b7e4c7]">
+                      Código: {wppQr.pairingCode}
+                    </p>
+                  )}
+                  <p className="mt-2 text-xs text-[#d8f3dc]/80">
+                    Abra o WhatsApp do ginásio → Dispositivos ligados → Ligar dispositivo
                   </p>
-                )}
-                <p className="mt-2 text-xs text-[#d8f3dc]/80">
-                  Abra o WhatsApp do ginásio → Dispositivos ligados → Ligar dispositivo
-                </p>
-              </div>
-            )}
+                </div>
+              )}
+            </AnimatedPresence>
 
             {wppErro && (
               <div

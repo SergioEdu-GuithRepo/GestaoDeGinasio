@@ -97,10 +97,12 @@
   /* Motion Tokens */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
-  --dur-press: 150ms;
+  --dur-press: 140ms;
+  --dur-exit: 170ms;
   --dur-ui: 220ms;
-  --dur-modal: 260ms;
+  --dur-modal: 280ms;
   --dur-chart: 480ms;
 
   @supports (transition-timing-function: linear(0, 1)) {
@@ -224,20 +226,164 @@ body {
   }
 
   .pressable-fab:hover:not(:disabled) {
-    transform: translateY(-2px) scale(1.03);
+    transform: translateY(-2px) scale(1.04);
   }
 
   .row-interactive:hover {
     background-color: color-mix(in oklab, var(--brand-mid) 6%, transparent);
   }
+
+  .pressable:hover:not(:disabled) .arrow-nudge {
+    transform: translateX(3px);
+  }
+
+  .group:hover .tile-icon {
+    transform: translateY(-2px) scale(1.06);
+  }
 }
 
-/* Tab panel transition */
+.arrow-nudge,
+.tile-icon {
+  transition: transform var(--dur-press) var(--ease-out);
+}
+
+.group:active .tile-icon {
+  transform: scale(0.92);
+}
+
+/* Crisp micro-pop for state-swapped icons (Copy -> Check, QR <-> Close, active nav) */
+.icon-pop {
+  animation: fade-only 120ms var(--ease-out) both;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: icon-pop-in 210ms var(--ease-spring) both;
+  }
+}
+
+@keyframes icon-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.82) rotate(-8deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+/* Active bottom-nav pill bar micro-indicator */
+.nav-indicator {
+  transform-origin: center;
+  animation: fade-only 140ms var(--ease-out) both;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: nav-pill-in 210ms var(--ease-spring) both;
+  }
+}
+
+@keyframes nav-pill-in {
+  from {
+    opacity: 0;
+    transform: scaleX(0.35);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+/* Interruptible Enter/Exit Presence Surface (transitions retarget mid-flight) */
+.presence-surface {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  transition:
+    opacity var(--dur-ui) var(--ease-out),
+    transform var(--dur-ui) var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+}
+
+.presence-surface[data-variant="slide"] {
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+}
+
+.presence-surface[data-presence="closing"] {
+  opacity: 0;
+  transform: scale(0.96) translateY(6px);
+  pointer-events: none;
+  transition-duration: var(--dur-exit);
+  transition-timing-function: var(--ease-out);
+}
+
+.presence-surface[data-variant="slide"][data-presence="closing"] {
+  transform: translateY(-6px) scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .presence-surface,
+  .presence-surface[data-variant="slide"],
+  .presence-surface[data-presence="closing"],
+  .presence-surface[data-variant="slide"][data-presence="closing"] {
+    transform: none;
+    transition: opacity 120ms ease;
+
+    @starting-style {
+      opacity: 0;
+      transform: none;
+    }
+  }
+}
+
+/* Tab panel transitions (directional spatial awareness) */
 .tab-panel-enter {
   animation: fade-only 140ms var(--ease-out) both;
 
   @media (prefers-reduced-motion: no-preference) {
     animation: panel-rise var(--dur-ui) var(--ease-out) both;
+  }
+}
+
+.tab-enter-forward {
+  animation: fade-only 130ms var(--ease-out) both;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: tab-slide-from-right var(--dur-ui) var(--ease-out) both;
+  }
+}
+
+.tab-enter-back {
+  animation: fade-only 130ms var(--ease-out) both;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: tab-slide-from-left var(--dur-ui) var(--ease-out) both;
+  }
+}
+
+@keyframes tab-slide-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes tab-slide-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
   }
 }
 
@@ -324,13 +470,27 @@ body {
   }
 }
 
-/* Floating auto-dismiss confirmation toast */
+/* Floating auto-dismiss confirmation toast (retargetable CSS transition, ease-out enter/exit) */
 .floating-toast {
-  animation: toast-in 260ms var(--ease-out) both;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 250ms var(--ease-out),
+    transform 250ms var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.95);
+  }
 }
 
 .floating-toast[data-exiting="true"] {
-  animation: toast-out 190ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  opacity: 0;
+  transform: translateY(-10px) scale(0.96);
+  pointer-events: none;
+  transition:
+    opacity var(--dur-exit) var(--ease-out),
+    transform var(--dur-exit) var(--ease-out);
 }
 
 .floating-toast-bar {
@@ -344,28 +504,6 @@ body {
   animation-play-state: paused;
 }
 
-@keyframes toast-in {
-  from {
-    opacity: 0;
-    transform: translateY(-14px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes toast-out {
-  from {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-10px) scale(0.96);
-  }
-}
-
 @keyframes toast-countdown {
   from {
     transform: scaleX(1);
@@ -376,12 +514,15 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .floating-toast {
-    animation: fade-only 140ms ease both;
-  }
-
+  .floating-toast,
   .floating-toast[data-exiting="true"] {
-    animation: fade-out-only 140ms ease forwards;
+    transform: none;
+    transition: opacity 120ms ease;
+
+    @starting-style {
+      opacity: 0;
+      transform: none;
+    }
   }
 }
 
@@ -602,8 +743,24 @@ body {
 }
 
 /* ============================================================================
-   Native <dialog> Modal — Top-layer entry & exit animation + fallback support
+   Native <dialog> Modal — Asymmetric Enter (280ms drawer) & Snappy Exit (170ms)
    ============================================================================ */
+dialog {
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: var(--dur-exit);
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: scale(0.95) translateY(14px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 120ms;
+  }
+}
+
 dialog:modal {
   overscroll-behavior: contain;
   background-color: var(--bg-card);
@@ -617,29 +774,13 @@ dialog:modal {
   box-shadow: 0 28px 60px -15px rgb(10 28 18 / 0.42);
 }
 
-dialog {
-  opacity: 0;
-  transition-property: opacity, transform, display, overlay;
-  transition-duration: var(--dur-modal);
-  transition-timing-function: var(--ease-out);
-  transition-behavior: allow-discrete;
-
-  @media (prefers-reduced-motion: no-preference) {
-    transform: scale(0.96) translateY(10px);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    transition-duration: 120ms;
-  }
-}
-
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
   background-color: rgb(10 24 16 / 0);
   backdrop-filter: blur(0px);
   transition-property: background-color, backdrop-filter, display, overlay;
-  transition-duration: var(--dur-modal);
+  transition-duration: var(--dur-exit);
   transition-timing-function: var(--ease-out);
   transition-behavior: allow-discrete;
 
@@ -655,6 +796,8 @@ dialog[open] {
 
 dialog[open]:where(:not([data-closing])) {
   opacity: 1;
+  transition-duration: var(--dur-modal);
+  transition-timing-function: var(--ease-drawer);
 
   @starting-style {
     opacity: 0;
@@ -664,13 +807,14 @@ dialog[open]:where(:not([data-closing])) {
     transform: scale(1) translateY(0);
 
     @starting-style {
-      transform: scale(0.96) translateY(10px);
+      transform: scale(0.95) translateY(16px);
     }
   }
 
   &::backdrop {
     background-color: rgb(10 24 16 / 0.56);
     backdrop-filter: blur(4px);
+    transition-duration: var(--dur-modal);
 
     @starting-style {
       background-color: rgb(10 24 16 / 0);
