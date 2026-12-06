@@ -1,4 +1,3 @@
-import { lazy, Suspense, useMemo, useState } from "react";
 import {
   BarChart3,
   Building2,
@@ -12,6 +11,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { ChangePasswordModal } from "./components/ChangePasswordModal";
 import { AppShellSkeleton, PageTabSkeleton } from "./components/Skeletons";
 import { TopProgressBar } from "./components/TopProgressBar";
@@ -21,18 +21,10 @@ import type { FiltroAluno } from "./pages/AlunosPage";
 import { LoginPage } from "./pages/LoginPage";
 import { PortariaPage } from "./pages/PortariaPage";
 
-const AlunosPage = lazy(() =>
-  import("./pages/AlunosPage").then((m) => ({ default: m.AlunosPage })),
-);
-const BloqueadoPage = lazy(() =>
-  import("./pages/BloqueadoPage").then((m) => ({ default: m.BloqueadoPage })),
-);
-const CaixaPage = lazy(() =>
-  import("./pages/CaixaPage").then((m) => ({ default: m.CaixaPage })),
-);
-const DashboardPage = lazy(() =>
-  import("./pages/DashboardPage").then((m) => ({ default: m.DashboardPage })),
-);
+const AlunosPage = lazy(() => import("./pages/AlunosPage").then((m) => ({ default: m.AlunosPage })));
+const BloqueadoPage = lazy(() => import("./pages/BloqueadoPage").then((m) => ({ default: m.BloqueadoPage })));
+const CaixaPage = lazy(() => import("./pages/CaixaPage").then((m) => ({ default: m.CaixaPage })));
+const DashboardPage = lazy(() => import("./pages/DashboardPage").then((m) => ({ default: m.DashboardPage })));
 const SuperAdminPage = lazy(() =>
   import("./pages/SuperAdminPage").then((m) => ({ default: m.SuperAdminPage })),
 );
@@ -409,5 +401,3 @@ export function App() {
     </div>
   );
 }
-
-export default App;

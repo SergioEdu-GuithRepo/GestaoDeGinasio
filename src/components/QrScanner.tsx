@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef, useState } from "react";
 import type { Html5Qrcode } from "html5-qrcode";
 import { CameraOff, ScanLine } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
 
 interface QrScannerProps {
   active: boolean;

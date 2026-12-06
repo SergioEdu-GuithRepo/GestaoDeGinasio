@@ -1,4 +1,3 @@
-import { useEffect, useId, useMemo, useState, type FormEvent } from "react";
 import {
   AlertTriangle,
   ArrowRight,
@@ -20,11 +19,12 @@ import {
   X,
   XCircle,
 } from "lucide-react";
+import { type FormEvent, useEffect, useId, useMemo, useState } from "react";
 import { ModalDialog } from "../components/ModalDialog";
 import { PlanSelector } from "../components/PlanSelector";
 import { ToastBanner } from "../components/ToastBanner";
-import { useCountUp } from "../hooks/useCountUp";
 import type { RegistrarPagamentoInput } from "../hooks/useAcessoGym";
+import { useCountUp } from "../hooks/useCountUp";
 import {
   calcularNovoVencimento,
   calcularResumoCaixa,
@@ -616,13 +616,19 @@ export function CaixaPage({
                           }`}
                         >
                           {aluno.foto_url ? (
-                            <img src={aluno.foto_url} alt={aluno.nome} className="h-full w-full object-cover" />
+                            <img
+                              src={aluno.foto_url}
+                              alt={aluno.nome}
+                              className="h-full w-full object-cover"
+                            />
                           ) : (
                             obterIniciais(aluno.nome)
                           )}
                         </div>
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-bold text-[var(--text-primary)]">{aluno.nome}</p>
+                          <p className="truncate text-sm font-bold text-[var(--text-primary)]">
+                            {aluno.nome}
+                          </p>
                           <p className="truncate text-xs text-muted">
                             {aluno.codigo_qr} •{" "}
                             <span className="tabular-nums">{formatarDataPt(aluno.data_vencimento)}</span>

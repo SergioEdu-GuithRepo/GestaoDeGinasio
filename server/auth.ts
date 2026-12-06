@@ -62,10 +62,7 @@ export function verifySessionToken(
   const [payloadB64, sigB64] = parts;
   if (!payloadB64 || !sigB64) return null;
 
-  const expectedSigB64 = crypto
-    .createHmac("sha256", secret)
-    .update(payloadB64)
-    .digest("base64url");
+  const expectedSigB64 = crypto.createHmac("sha256", secret).update(payloadB64).digest("base64url");
   const expectedBuf = Buffer.from(expectedSigB64, "utf8");
   const actualBuf = Buffer.from(sigB64, "utf8");
 
@@ -108,13 +105,7 @@ export function createSessionCookie(token: string, isProd: boolean): string {
 }
 
 export function clearSessionCookie(isProd: boolean): string {
-  const attrs = [
-    `${SESSION_COOKIE_NAME}=`,
-    "Path=/",
-    "HttpOnly",
-    "SameSite=Lax",
-    "Max-Age=0",
-  ];
+  const attrs = [`${SESSION_COOKIE_NAME}=`, "Path=/", "HttpOnly", "SameSite=Lax", "Max-Age=0"];
   if (isProd) attrs.push("Secure");
   return attrs.join("; ");
 }
@@ -128,7 +119,7 @@ export function validateDataUrl(
   const trimmed = raw.trim();
   if (!trimmed) return null;
 
-  const match = /^data:([a-z0-9.+\/-]+);base64,([A-Za-z0-9+/=]+)$/i.exec(trimmed);
+  const match = /^data:([a-z0-9.+/-]+);base64,([A-Za-z0-9+/=]+)$/i.exec(trimmed);
   if (!match) {
     throw new Error("Formato de ficheiro inválido.");
   }

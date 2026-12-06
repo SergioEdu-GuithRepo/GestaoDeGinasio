@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useId, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
+import { type ReactNode, useCallback, useEffect, useId, useRef } from "react";
 
 interface ModalDialogProps {
   open: boolean;
@@ -137,11 +137,7 @@ export function ModalDialog({ open, title, subtitle, onClose, children }: ModalD
   }, [onClose]);
 
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby={titleId}
-      {...({ closedby: "any" } as Record<string, string>)}
-    >
+    <dialog ref={dialogRef} aria-labelledby={titleId} {...({ closedby: "any" } as Record<string, string>)}>
       <div className="flex items-start justify-between gap-3 border-b border-[var(--border-color)] px-5 py-4">
         <div className="min-w-0">
           <h1 id={titleId} className="truncate text-lg font-extrabold tracking-tight">

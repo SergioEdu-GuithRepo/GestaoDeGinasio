@@ -105,9 +105,21 @@
 
   @supports (transition-timing-function: linear(0, 1)) {
     --ease-spring: linear(
-      0, 0.012, 0.048 2.4%, 0.19 5.3%, 0.68 12.8%, 0.91 17.2%,
-      1.02 20.6%, 1.068 24.4%, 1.076 27.6%, 1.055 32.8%,
-      1.012 41.2%, 0.992 49.5%, 0.993 58.6%, 1.002 72.5%, 1
+      0,
+      0.012,
+      0.048 2.4%,
+      0.19 5.3%,
+      0.68 12.8%,
+      0.91 17.2%,
+      1.02 20.6%,
+      1.068 24.4%,
+      1.076 27.6%,
+      1.055 32.8%,
+      1.012 41.2%,
+      0.992 49.5%,
+      0.993 58.6%,
+      1.002 72.5%,
+      1
     );
   }
 
@@ -121,7 +133,8 @@ body {
   min-height: 100%;
   background-color: var(--bg-page);
   color: var(--text-primary);
-  font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family:
+    "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

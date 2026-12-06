@@ -106,9 +106,7 @@ export function SegmentedControl<T extends string>({
               {opt.count !== undefined && (
                 <span
                   className={`tabular-nums rounded-full px-1.5 py-0.5 text-[10px] leading-none font-extrabold transition-colors duration-150 ${
-                    selected
-                      ? "bg-white/20 text-white"
-                      : "bg-black/[0.06] text-muted dark:bg-white/[0.09]"
+                    selected ? "bg-white/20 text-white" : "bg-black/[0.06] text-muted dark:bg-white/[0.09]"
                   }`}
                 >
                   {opt.count}

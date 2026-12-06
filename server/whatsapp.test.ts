@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  extrairQrEvolution,
-  gerarNomeInstanciaGinasio,
-  normalizarEstadoEvolution,
-} from "./whatsapp";
+import { extrairQrEvolution, gerarNomeInstanciaGinasio, normalizarEstadoEvolution } from "./whatsapp";
 
 describe("gerarNomeInstanciaGinasio", () => {
   it("gera slug seguro sem acentos nem caracteres especiais com sufixo do ginásio", () => {

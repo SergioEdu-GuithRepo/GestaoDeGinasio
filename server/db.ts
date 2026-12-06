@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { neon, types, type NeonQueryFunction } from "@neondatabase/serverless";
+import { type NeonQueryFunction, neon, types } from "@neondatabase/serverless";
 
 // Mantém colunas Postgres DATE como string ISO "YYYY-MM-DD" sem deslocamento de fuso horário
 types.setTypeParser(types.builtins.DATE, (val: string) => val);

@@ -1,4 +1,3 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   Archive,
   Check,
@@ -10,9 +9,11 @@ import {
   Tag,
   UserCheck,
   UserPlus,
-  UserX,
   Users,
+  UserX,
 } from "lucide-react";
+import { type FormEvent, useCallback, useEffect, useState } from "react";
+import { formatarKwanza } from "../lib/angola";
 import {
   apiAlterarEstadoRecepcionista,
   apiCriarRecepcionista,
@@ -21,7 +22,6 @@ import {
   type CredenciaisGeradas,
   type SuperAdminUserItem,
 } from "../lib/api";
-import { formatarKwanza } from "../lib/angola";
 import type { Plano } from "../types/database";
 import { ModalDialog } from "./ModalDialog";
 import { UsersListSkeleton } from "./Skeletons";
@@ -36,11 +36,7 @@ interface PlanosManagerProps {
   ) => Promise<Plano>;
 }
 
-export function PlanosManagerSection({
-  planos,
-  onCriarPlano,
-  onAtualizarPlano,
-}: PlanosManagerProps) {
+export function PlanosManagerSection({ planos, onCriarPlano, onAtualizarPlano }: PlanosManagerProps) {
   const [modalAberto, setModalAberto] = useState(false);
   const [editando, setEditando] = useState<Plano | null>(null);
   const [nome, setNome] = useState("");
@@ -218,7 +214,10 @@ export function PlanosManagerSection({
           </div>
 
           {erro && (
-            <div role="alert" className="status-toast rounded-2xl bg-red-500/12 p-3 text-xs font-semibold text-red-700 dark:text-red-300">
+            <div
+              role="alert"
+              className="status-toast rounded-2xl bg-red-500/12 p-3 text-xs font-semibold text-red-700 dark:text-red-300"
+            >
               {erro}
             </div>
           )}
@@ -427,7 +426,11 @@ export function EquipaManagerSection({ ginasioNome, modoDemo }: EquipaManagerPro
               onClick={() => void handleCopiarCredenciais()}
               className="pressable inline-flex items-center gap-1.5 rounded-xl bg-[var(--brand)] px-4 py-1.5 text-xs font-extrabold text-white"
             >
-              {copiado ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
+              {copiado ? (
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
               {copiado ? "Copiado!" : "Copiar acesso"}
             </button>
           </div>
@@ -435,7 +438,10 @@ export function EquipaManagerSection({ ginasioNome, modoDemo }: EquipaManagerPro
       )}
 
       {erro && (
-        <div role="alert" className="status-toast rounded-2xl bg-red-500/12 p-3 text-xs font-semibold text-red-700 dark:text-red-300">
+        <div
+          role="alert"
+          className="status-toast rounded-2xl bg-red-500/12 p-3 text-xs font-semibold text-red-700 dark:text-red-300"
+        >
           {erro}
         </div>
       )}

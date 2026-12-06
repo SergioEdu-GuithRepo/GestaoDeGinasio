@@ -1,5 +1,14 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff, QrCode, ShieldCheck, Sparkles } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  QrCode,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
+import { type FormEvent, useEffect, useState } from "react";
 
 interface LoginPageProps {
   onLogin: (email: string, password: string) => Promise<void>;
@@ -193,10 +202,7 @@ export function LoginPage({ onLogin, onEntrarDemo, backendConfigured, externalEr
             </div>
           </div>
         ) : (
-          <div
-            key="login-step"
-            className="step-enter-forward flex flex-1 flex-col justify-between pt-6"
-          >
+          <div key="login-step" className="step-enter-forward flex flex-1 flex-col justify-between pt-6">
             <div>
               <button
                 type="button"
@@ -207,9 +213,7 @@ export function LoginPage({ onLogin, onEntrarDemo, backendConfigured, externalEr
                 Voltar
               </button>
 
-              <h1 className="text-3xl font-extrabold tracking-tight text-white">
-                Entrar na Conta
-              </h1>
+              <h1 className="text-3xl font-extrabold tracking-tight text-white">Entrar na Conta</h1>
               <p className="mt-1.5 text-sm text-[#c8e6c9]/80">
                 Aceda à portaria QR, alunos e caixa do seu ginásio.
               </p>
@@ -307,7 +311,8 @@ export function LoginPage({ onLogin, onEntrarDemo, backendConfigured, externalEr
                 {!backendConfigured && (
                   <p className="mt-4 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-3.5 text-xs leading-relaxed text-amber-800 dark:text-amber-200">
                     <strong>.env sem Neon Postgres:</strong> crie a base em <code>neon.com</code>, adicione{" "}
-                    <code>DATABASE_URL</code> no <code>.env</code> e execute <code>npm run db:setup</code> (ou teste agora no Modo Demo).
+                    <code>DATABASE_URL</code> no <code>.env</code> e execute <code>npm run db:setup</code> (ou
+                    teste agora no Modo Demo).
                   </p>
                 )}
               </section>

@@ -318,9 +318,7 @@ export function useAcessoGym() {
 
         setPagamentos((prev) => [novoPag, ...prev]);
         setAlunos((prev) =>
-          prev.map((a) =>
-            a.id === aluno.id ? { ...a, data_vencimento: novoVenc, plano_id: plano.id } : a,
-          ),
+          prev.map((a) => (a.id === aluno.id ? { ...a, data_vencimento: novoVenc, plano_id: plano.id } : a)),
         );
         return novoVenc;
       }
@@ -396,7 +394,7 @@ export function useAcessoGym() {
 
   const atualizarAluno = useCallback(
     async (alunoId: string, input: EditarAlunoInput): Promise<Aluno> => {
-      let fotoDataUrl: string | null | undefined = undefined;
+      let fotoDataUrl: string | null | undefined;
       if (input.removerFoto) {
         fotoDataUrl = null;
       } else if (input.fotoFile) {
@@ -437,9 +435,7 @@ export function useAcessoGym() {
 
       const { aluno } = await apiAtualizarAluno(alunoId, payload);
       setAlunos((prev) =>
-        aluno.ativo
-          ? prev.map((a) => (a.id === alunoId ? aluno : a))
-          : prev.filter((a) => a.id !== alunoId),
+        aluno.ativo ? prev.map((a) => (a.id === alunoId ? aluno : a)) : prev.filter((a) => a.id !== alunoId),
       );
       return aluno;
     },

@@ -45,12 +45,10 @@ describe("gymManagement validators", () => {
     expect(rec.email).toBe("carla@gym.ao");
     expect(rec.password.length).toBeGreaterThanOrEqual(10);
 
-    expect(() =>
-      validarNovoRecepcionistaInput({ nome: "Carla", email: "invalido" }),
-    ).toThrow(/e-mail/i);
-    expect(() =>
-      validarNovoRecepcionistaInput({ nome: "Carla", email: "c@g.ao", password: "123" }),
-    ).toThrow(/6 caracteres/i);
+    expect(() => validarNovoRecepcionistaInput({ nome: "Carla", email: "invalido" })).toThrow(/e-mail/i);
+    expect(() => validarNovoRecepcionistaInput({ nome: "Carla", email: "c@g.ao", password: "123" })).toThrow(
+      /6 caracteres/i,
+    );
   });
 
   it("valida alteração da própria palavra-passe rejeitando senhas iguais ou curtas", () => {
@@ -60,12 +58,12 @@ describe("gymManagement validators", () => {
     });
     expect(ok).toEqual({ currentPassword: "old-password", newPassword: "new-password-123" });
 
-    expect(() =>
-      validarAlteracaoSenhaInput({ currentPassword: "", newPassword: "new-password" }),
-    ).toThrow(/atual/i);
-    expect(() =>
-      validarAlteracaoSenhaInput({ currentPassword: "old-password", newPassword: "123" }),
-    ).toThrow(/6 caracteres/i);
+    expect(() => validarAlteracaoSenhaInput({ currentPassword: "", newPassword: "new-password" })).toThrow(
+      /atual/i,
+    );
+    expect(() => validarAlteracaoSenhaInput({ currentPassword: "old-password", newPassword: "123" })).toThrow(
+      /6 caracteres/i,
+    );
     expect(() =>
       validarAlteracaoSenhaInput({ currentPassword: "same-password", newPassword: "same-password" }),
     ).toThrow(/diferente/i);
