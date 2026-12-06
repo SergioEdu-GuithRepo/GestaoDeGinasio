@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   BarChart3,
   ChevronRight,
+  Loader2,
   MessageSquare,
   Power,
   QrCode,
@@ -22,6 +23,7 @@ import {
 } from "../components/AnalyticsCharts";
 import { EquipaManagerSection, PlanosManagerSection } from "../components/GymConfigSections";
 import { SegmentedControl, type SegmentedOption } from "../components/SegmentedControl";
+import { Skeleton } from "../components/Skeletons";
 import { ToastBanner } from "../components/ToastBanner";
 import { useCountUp } from "../hooks/useCountUp";
 import type { WhatsappConnectResponse, WhatsappInstanceStatusResponse } from "../lib/api";
@@ -589,7 +591,7 @@ export function DashboardPage({
                 </div>
               </div>
 
-              {wppStatus && (
+              {wppStatus ? (
                 <span
                   className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${
                     wppStatus.state === "open"
@@ -612,6 +614,8 @@ export function DashboardPage({
                         ? "Sem API Key"
                         : "Desconectado"}
                 </span>
+              ) : (
+                <Skeleton className="h-6 w-24 shrink-0 rounded-full" />
               )}
             </div>
 
@@ -656,7 +660,9 @@ export function DashboardPage({
                   onClick={() => void handleConectarWhatsapp()}
                   className="pressable pressable-lift inline-flex min-w-[175px] items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-5 py-2.5 text-sm font-extrabold text-white shadow-sm hover:brightness-110 disabled:opacity-50"
                 >
-                  {wppQr ? (
+                  {wppLoading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  ) : wppQr ? (
                     <RefreshCw className="h-4 w-4" aria-hidden="true" />
                   ) : (
                     <QrCode className="h-4 w-4" aria-hidden="true" />

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import {
   BarChart3,
   Building2,
@@ -13,15 +13,29 @@ import {
   X,
 } from "lucide-react";
 import { ChangePasswordModal } from "./components/ChangePasswordModal";
+import { AppShellSkeleton, PageTabSkeleton } from "./components/Skeletons";
+import { TopProgressBar } from "./components/TopProgressBar";
 import { useAcessoGym } from "./hooks/useAcessoGym";
 import { saudacaoLuanda } from "./lib/angola";
-import { AlunosPage, type FiltroAluno } from "./pages/AlunosPage";
-import { BloqueadoPage } from "./pages/BloqueadoPage";
-import { CaixaPage } from "./pages/CaixaPage";
-import { DashboardPage } from "./pages/DashboardPage";
+import type { FiltroAluno } from "./pages/AlunosPage";
 import { LoginPage } from "./pages/LoginPage";
 import { PortariaPage } from "./pages/PortariaPage";
-import { SuperAdminPage } from "./pages/SuperAdminPage";
+
+const AlunosPage = lazy(() =>
+  import("./pages/AlunosPage").then((m) => ({ default: m.AlunosPage })),
+);
+const BloqueadoPage = lazy(() =>
+  import("./pages/BloqueadoPage").then((m) => ({ default: m.BloqueadoPage })),
+);
+const CaixaPage = lazy(() =>
+  import("./pages/CaixaPage").then((m) => ({ default: m.CaixaPage })),
+);
+const DashboardPage = lazy(() =>
+  import("./pages/DashboardPage").then((m) => ({ default: m.DashboardPage })),
+);
+const SuperAdminPage = lazy(() =>
+  import("./pages/SuperAdminPage").then((m) => ({ default: m.SuperAdminPage })),
+);
 
 type Aba = "portaria" | "alunos" | "caixa" | "dono";
 
@@ -41,29 +55,31 @@ export function App() {
 
   if (gym.loading) {
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center gap-3 px-6">
-        <div className="surface-hero flex h-14 w-14 items-center justify-center rounded-2xl">
-          <QrCode className="h-7 w-7 text-[#c8e6c9]" aria-hidden="true" />
-        </div>
-        <p className="text-sm font-bold text-muted">A carregar AcessoGym...</p>
-      </div>
+      <>
+        <TopProgressBar />
+        <AppShellSkeleton />
+      </>
     );
   }
 
   if (!gym.authenticated || (!gym.ginasio && !isSuperAdmin)) {
     return (
-      <LoginPage
-        onLogin={gym.entrar}
-        onEntrarDemo={gym.entrarDemo}
-        backendConfigured={gym.backendConfigured}
-        externalError={gym.error}
-      />
+      <>
+        <TopProgressBar />
+        <LoginPage
+          onLogin={gym.entrar}
+          onEntrarDemo={gym.entrarDemo}
+          backendConfigured={gym.backendConfigured}
+          externalError={gym.error}
+        />
+      </>
     );
   }
 
   if (isSuperAdmin && (!gym.ginasio || !verGinasioComoAdmin)) {
     return (
       <div className="mx-auto flex min-h-dvh max-w-md flex-col">
+        <TopProgressBar />
         <header className="sticky top-0 z-20 flex items-center justify-between gap-3 bg-[var(--bg-page)]/90 px-5 pt-4 pb-3 backdrop-blur-md">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
@@ -108,7 +124,9 @@ export function App() {
         </header>
 
         <main className="flex-1 px-5 pt-2 pb-12">
-          <SuperAdminPage />
+          <Suspense fallback={<PageTabSkeleton />}>
+            <SuperAdminPage />
+          </Suspense>
         </main>
 
         <ChangePasswordModal
@@ -125,7 +143,14 @@ export function App() {
   }
 
   if (gym.ginasio.status_saas === "bloqueado") {
-    return <BloqueadoPage ginasio={gym.ginasio} onSair={gym.sair} />;
+    return (
+      <>
+        <TopProgressBar />
+        <Suspense fallback={<AppShellSkeleton />}>
+          <BloqueadoPage ginasio={gym.ginasio} onSair={gym.sair} />
+        </Suspense>
+      </>
+    );
   }
 
   const mudarAba = (novaAba: Aba) => {
@@ -169,6 +194,7 @@ export function App() {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col">
+      <TopProgressBar />
       {/* Screen 2 Style Greeting Header with Circular Utility Buttons */}
       <header className="sticky top-0 z-20 flex items-center justify-between gap-3 bg-[var(--bg-page)]/90 px-5 pt-4 pb-3 backdrop-blur-md">
         <div className="min-w-0">
@@ -227,70 +253,72 @@ export function App() {
       {/* Main Page Content with crisp entrance transition on tab change */}
       <main className="flex-1 px-5 pt-2 pb-28">
         <div key={aba} className="tab-panel-enter">
-          {aba === "portaria" && (
-            <PortariaPage
-              alunos={gym.alunos}
-              planos={gym.planos}
-              checkins={gym.checkins}
-              toleranciaDias={gym.ginasio.tolerancia_dias}
-              scannerAtivo={scannerAtivo}
-              onSetScannerAtivo={setScannerAtivo}
-              focusSearchSignal={focusSearchSignal}
-              onRealizarCheckin={gym.realizarCheckin}
-              onAbrirPagamentoAluno={abrirPagamentoAluno}
-              onIrParaNovoAluno={irParaNovoAluno}
-              onIrParaCaixa={() => mudarAba("caixa")}
-              onIrParaAnalytics={() => mudarAba("dono")}
-            />
-          )}
+          <Suspense fallback={<PageTabSkeleton />}>
+            {aba === "portaria" && (
+              <PortariaPage
+                alunos={gym.alunos}
+                planos={gym.planos}
+                checkins={gym.checkins}
+                toleranciaDias={gym.ginasio.tolerancia_dias}
+                scannerAtivo={scannerAtivo}
+                onSetScannerAtivo={setScannerAtivo}
+                focusSearchSignal={focusSearchSignal}
+                onRealizarCheckin={gym.realizarCheckin}
+                onAbrirPagamentoAluno={abrirPagamentoAluno}
+                onIrParaNovoAluno={irParaNovoAluno}
+                onIrParaCaixa={() => mudarAba("caixa")}
+                onIrParaAnalytics={() => mudarAba("dono")}
+              />
+            )}
 
-          {aba === "alunos" && (
-            <AlunosPage
-              perfilRole={gym.perfil?.role ?? "recepcionista"}
-              alunos={gym.alunos}
-              planos={gym.planos}
-              toleranciaDias={gym.ginasio.tolerancia_dias}
-              filtroInicial={filtroInicialAlunos}
-              onLimparFiltroInicial={() => setFiltroInicialAlunos(null)}
-              abrirNovoModalSignal={abrirNovoAlunoSignal}
-              onCriarAluno={gym.criarAluno}
-              onAtualizarAluno={gym.atualizarAluno}
-              onEnviarWhatsapp={gym.enviarWhatsapp}
-              onAbrirPagamentoAluno={abrirPagamentoAluno}
-            />
-          )}
+            {aba === "alunos" && (
+              <AlunosPage
+                perfilRole={gym.perfil?.role ?? "recepcionista"}
+                alunos={gym.alunos}
+                planos={gym.planos}
+                toleranciaDias={gym.ginasio.tolerancia_dias}
+                filtroInicial={filtroInicialAlunos}
+                onLimparFiltroInicial={() => setFiltroInicialAlunos(null)}
+                abrirNovoModalSignal={abrirNovoAlunoSignal}
+                onCriarAluno={gym.criarAluno}
+                onAtualizarAluno={gym.atualizarAluno}
+                onEnviarWhatsapp={gym.enviarWhatsapp}
+                onAbrirPagamentoAluno={abrirPagamentoAluno}
+              />
+            )}
 
-          {aba === "caixa" && (
-            <CaixaPage
-              alunos={gym.alunos}
-              planos={gym.planos}
-              pagamentos={gym.pagamentos}
-              alunoInicialId={alunoParaPagar}
-              onLimparAlunoInicial={() => setAlunoParaPagar(null)}
-              onRegistrarPagamento={gym.registrarPagamento}
-            />
-          )}
+            {aba === "caixa" && (
+              <CaixaPage
+                alunos={gym.alunos}
+                planos={gym.planos}
+                pagamentos={gym.pagamentos}
+                alunoInicialId={alunoParaPagar}
+                onLimparAlunoInicial={() => setAlunoParaPagar(null)}
+                onRegistrarPagamento={gym.registrarPagamento}
+              />
+            )}
 
-          {aba === "dono" && (
-            <DashboardPage
-              perfilRole={gym.perfil?.role ?? "recepcionista"}
-              modoDemo={gym.modoDemo}
-              ginasio={gym.ginasio}
-              alunos={gym.alunos}
-              planos={gym.planos}
-              checkins={gym.checkins}
-              pagamentos={gym.pagamentos}
-              onAtualizarConfig={gym.atualizarConfigGinasio}
-              onCriarPlano={gym.criarPlano}
-              onAtualizarPlano={gym.atualizarPlano}
-              onTestarWhatsapp={() => gym.enviarWhatsapp("teste")}
-              onObterEstadoWhatsapp={gym.obterEstadoWhatsapp}
-              onConectarWhatsapp={gym.conectarWhatsapp}
-              onDesconectarWhatsapp={gym.desconectarWhatsapp}
-              onIrParaAlunosFiltrado={irParaAlunosFiltrado}
-              onIrParaCaixa={() => mudarAba("caixa")}
-            />
-          )}
+            {aba === "dono" && (
+              <DashboardPage
+                perfilRole={gym.perfil?.role ?? "recepcionista"}
+                modoDemo={gym.modoDemo}
+                ginasio={gym.ginasio}
+                alunos={gym.alunos}
+                planos={gym.planos}
+                checkins={gym.checkins}
+                pagamentos={gym.pagamentos}
+                onAtualizarConfig={gym.atualizarConfigGinasio}
+                onCriarPlano={gym.criarPlano}
+                onAtualizarPlano={gym.atualizarPlano}
+                onTestarWhatsapp={() => gym.enviarWhatsapp("teste")}
+                onObterEstadoWhatsapp={gym.obterEstadoWhatsapp}
+                onConectarWhatsapp={gym.conectarWhatsapp}
+                onDesconectarWhatsapp={gym.desconectarWhatsapp}
+                onIrParaAlunosFiltrado={irParaAlunosFiltrado}
+                onIrParaCaixa={() => mudarAba("caixa")}
+              />
+            )}
+          </Suspense>
         </div>
       </main>
 

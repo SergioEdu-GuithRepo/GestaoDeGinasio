@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   AlertTriangle,
   ArrowRight,
@@ -13,7 +13,11 @@ import {
   XCircle,
 } from "lucide-react";
 import { ModalDialog } from "../components/ModalDialog";
-import { QrScanner } from "../components/QrScanner";
+import { QrScannerSkeleton } from "../components/Skeletons";
+
+const QrScanner = lazy(() =>
+  import("../components/QrScanner").then((m) => ({ default: m.QrScanner })),
+);
 import { useCountUp } from "../hooks/useCountUp";
 import type { CheckinFeedback } from "../hooks/useAcessoGym";
 import {
@@ -262,8 +266,12 @@ export function PortariaPage({
         </button>
       </div>
 
-      {/* Live Camera Scanner */}
-      <QrScanner active={scannerAtivo} onScan={handleScanQr} />
+      {/* Live Camera Scanner — carregado sob demanda (lazy) apenas ao abrir a câmara */}
+      {scannerAtivo && (
+        <Suspense fallback={<QrScannerSkeleton />}>
+          <QrScanner active={scannerAtivo} onScan={handleScanQr} />
+        </Suspense>
+      )}
 
       {/* Busca rápida diretamente no canvas — sem caixa externa */}
       <search>
@@ -302,7 +310,13 @@ export function PortariaPage({
                   <div className="flex min-w-0 items-center gap-2.5">
                     <div className="surface-well flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-extrabold text-[var(--brand-ink)]">
                       {aluno.foto_url ? (
-                        <img src={aluno.foto_url} alt={aluno.nome} className="h-full w-full object-cover" />
+                        <img
+                          src={aluno.foto_url}
+                          alt={aluno.nome}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover"
+                        />
                       ) : (
                         obterIniciais(aluno.nome)
                       )}

@@ -10,6 +10,7 @@ import type {
   SaasStatus,
   UserRole,
 } from "../types/database";
+import { networkLoadingBus } from "./loadingBus";
 
 export interface WorkspaceBootstrap {
   perfil: Perfil;
@@ -29,32 +30,37 @@ export class ApiError extends Error {
 }
 
 async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, {
-    credentials: "same-origin",
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...(init?.headers ?? {}),
-    },
-  });
-
-  const text = await res.text();
-  let parsed: unknown = null;
+  networkLoadingBus.start();
   try {
-    parsed = text ? JSON.parse(text) : null;
-  } catch {
-    parsed = null;
-  }
+    const res = await fetch(path, {
+      credentials: "same-origin",
+      ...init,
+      headers: {
+        "Content-Type": "application/json",
+        ...(init?.headers ?? {}),
+      },
+    });
 
-  if (!res.ok) {
-    const errMsg =
-      parsed && typeof parsed === "object" && "error" in parsed && typeof parsed.error === "string"
-        ? parsed.error
-        : `Erro HTTP ${res.status}`;
-    throw new ApiError(res.status, errMsg);
-  }
+    const text = await res.text();
+    let parsed: unknown = null;
+    try {
+      parsed = text ? JSON.parse(text) : null;
+    } catch {
+      parsed = null;
+    }
 
-  return parsed as T;
+    if (!res.ok) {
+      const errMsg =
+        parsed && typeof parsed === "object" && "error" in parsed && typeof parsed.error === "string"
+          ? parsed.error
+          : `Erro HTTP ${res.status}`;
+      throw new ApiError(res.status, errMsg);
+    }
+
+    return parsed as T;
+  } finally {
+    networkLoadingBus.end();
+  }
 }
 
 export function fileToDataUrl(file: File): Promise<string> {

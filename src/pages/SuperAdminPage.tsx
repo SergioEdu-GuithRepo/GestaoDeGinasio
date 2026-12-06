@@ -9,6 +9,7 @@ import {
   Clock,
   Copy,
   KeyRound,
+  Loader2,
   Play,
   Plus,
   RefreshCw,
@@ -21,6 +22,7 @@ import {
 } from "lucide-react";
 import { ModalDialog } from "../components/ModalDialog";
 import { SegmentedControl, type SegmentedOption } from "../components/SegmentedControl";
+import { GymListSkeleton, UsersListSkeleton } from "../components/Skeletons";
 import { ToastBanner } from "../components/ToastBanner";
 import { useCountUp } from "../hooks/useCountUp";
 import {
@@ -564,7 +566,11 @@ export function SuperAdminPage() {
                     onClick={() => void handleRodarAutomacao(item.acao)}
                     className="pressable surface-insight inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-extrabold text-[var(--brand-ink)] hover:brightness-95 disabled:opacity-50"
                   >
-                    <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                    {executando ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
                     {executando ? "A correr..." : "Rodar agora"}
                   </button>
                 </li>
@@ -650,7 +656,7 @@ export function SuperAdminPage() {
           </div>
 
           {carregando && !overview ? (
-            <p className="py-10 text-center text-sm text-muted">A carregar ginásios...</p>
+            <GymListSkeleton />
           ) : ginasiosFiltrados.length === 0 ? (
             <div className="py-10 text-center">
               <Building2 className="mx-auto h-7 w-7 text-muted/60" aria-hidden="true" />
@@ -1031,7 +1037,7 @@ export function SuperAdminPage() {
               </div>
 
               {carregandoUsuarios ? (
-                <p className="text-xs text-muted">A carregar utilizadores...</p>
+                <UsersListSkeleton />
               ) : (
                 <ul className="divide-y divide-[var(--border-color)]">
                   {usuariosGym.map((u) => (
