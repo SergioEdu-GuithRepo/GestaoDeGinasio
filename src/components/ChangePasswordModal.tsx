@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { KeyRound } from "lucide-react";
+import { KeyRound, Loader2 } from "lucide-react";
 import { ModalDialog } from "./ModalDialog";
 import { ToastBanner } from "./ToastBanner";
 
@@ -131,7 +131,11 @@ export function ChangePasswordModal({
               disabled={salvando}
               className="pressable pressable-lift inline-flex min-w-[180px] items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-5 py-2.5 text-sm font-extrabold text-white shadow-sm hover:brightness-110 disabled:opacity-50"
             >
-              <KeyRound className="h-4 w-4" aria-hidden="true" />
+              {salvando ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <KeyRound className="h-4 w-4" aria-hidden="true" />
+              )}
               {salvando ? "A guardar..." : "Guardar Senha"}
             </button>
           </div>

@@ -397,7 +397,13 @@ export function AlunosPage({
                       }`}
                     >
                       {aluno.foto_url ? (
-                        <img src={aluno.foto_url} alt={aluno.nome} className="h-full w-full object-cover" />
+                        <img
+                          src={aluno.foto_url}
+                          alt={aluno.nome}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover"
+                        />
                       ) : (
                         obterIniciais(aluno.nome)
                       )}

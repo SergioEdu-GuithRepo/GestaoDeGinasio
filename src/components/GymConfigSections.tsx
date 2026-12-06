@@ -24,6 +24,7 @@ import {
 import { formatarKwanza } from "../lib/angola";
 import type { Plano } from "../types/database";
 import { ModalDialog } from "./ModalDialog";
+import { UsersListSkeleton } from "./Skeletons";
 import { ToastBanner } from "./ToastBanner";
 
 interface PlanosManagerProps {
@@ -444,7 +445,7 @@ export function EquipaManagerSection({ ginasioNome, modoDemo }: EquipaManagerPro
           A gestão de contas da recepção fica ativa quando entra com uma conta ligada ao Neon.
         </p>
       ) : carregando ? (
-        <p className="text-xs text-muted">A carregar recepcionistas...</p>
+        <UsersListSkeleton />
       ) : equipa.length === 0 ? (
         <p className="text-xs text-muted">
           Nenhum recepcionista cadastrado. Clique em &quot;Adicionar&quot; para criar o acesso da portaria.
