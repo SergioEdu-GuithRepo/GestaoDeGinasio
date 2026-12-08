@@ -1,9 +1,14 @@
 import crypto from "node:crypto";
-import { adicionarDiasIso, hojeLuandaIso, isoParaUtcMs, normalizarWhatsappAngola } from "../src/lib/angola";
-import type { SaasStatus, UserRole } from "../src/types/database";
-import { hashPassword } from "./auth";
-import { getSql, normalizarDataIso, normalizarTimestampIso } from "./db";
-import { gerarNomeInstanciaGinasio } from "./whatsapp";
+import {
+  adicionarDiasIso,
+  hojeLuandaIso,
+  isoParaUtcMs,
+  normalizarWhatsappAngola,
+} from "../src/lib/angola.js";
+import type { SaasStatus, UserRole } from "../src/types/database.js";
+import { hashPassword } from "./auth.js";
+import { getSql, normalizarDataIso, normalizarTimestampIso } from "./db.js";
+import { gerarNomeInstanciaGinasio } from "./whatsapp.js";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;

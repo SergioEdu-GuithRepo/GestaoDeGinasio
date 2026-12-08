@@ -1,6 +1,11 @@
-import { adicionarDiasIso, formatarDataPt, hojeLuandaIso, normalizarWhatsappAngola } from "../src/lib/angola";
-import { getSql, normalizarDataIso } from "./db";
-import { enviarTextoEvolution } from "./whatsapp";
+import {
+  adicionarDiasIso,
+  formatarDataPt,
+  hojeLuandaIso,
+  normalizarWhatsappAngola,
+} from "../src/lib/angola.js";
+import { getSql, normalizarDataIso } from "./db.js";
+import { enviarTextoEvolution } from "./whatsapp.js";
 
 export type AcaoAutomacao = "cobrancas" | "resgate_sumidos" | "fecho_noturno" | "controle_saas";
 

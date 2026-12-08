@@ -1,5 +1,5 @@
-import { formatarDataPt, normalizarWhatsappAngola } from "../src/lib/angola";
-import { getSql, normalizarDataIso } from "./db";
+import { formatarDataPt, normalizarWhatsappAngola } from "../src/lib/angola.js";
+import { getSql, normalizarDataIso } from "./db.js";
 
 export type EvolutionConnectionState = "open" | "connecting" | "close" | "not_found" | "unconfigured";
 

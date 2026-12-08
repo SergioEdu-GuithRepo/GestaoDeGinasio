@@ -1,8 +1,8 @@
-import { normalizarWhatsappAngola } from "../src/lib/angola";
-import type { Aluno, Plano, UserRole } from "../src/types/database";
-import { hashPassword, validateDataUrl, verifyPassword } from "./auth";
-import { getSql, normalizarDataIso, normalizarTimestampIso } from "./db";
-import { type CredenciaisGeradas, gerarSenhaTemporaria, type SuperAdminUserItem } from "./superadmin";
+import { normalizarWhatsappAngola } from "../src/lib/angola.js";
+import type { Aluno, Plano, UserRole } from "../src/types/database.js";
+import { hashPassword, validateDataUrl, verifyPassword } from "./auth.js";
+import { getSql, normalizarDataIso, normalizarTimestampIso } from "./db.js";
+import { type CredenciaisGeradas, gerarSenhaTemporaria, type SuperAdminUserItem } from "./superadmin.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
