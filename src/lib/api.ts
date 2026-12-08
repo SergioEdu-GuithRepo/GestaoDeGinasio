@@ -131,7 +131,9 @@ export function apiRegistrarPagamento(payload: {
 }
 
 export function apiAtualizarConfig(
-  dados: Pick<Ginasio, "dados_pagamento" | "evolution_instance" | "tolerancia_dias">,
+  dados: Pick<Ginasio, "dados_pagamento" | "evolution_instance" | "tolerancia_dias"> & {
+    whatsapp_dono?: string;
+  },
 ): Promise<{ ginasio: Ginasio }> {
   return apiRequest("/api/ginasio/config", {
     method: "PATCH",

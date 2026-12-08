@@ -380,10 +380,30 @@ export function useAcessoGym() {
   }, [modoDemo]);
 
   const atualizarConfigGinasio = useCallback(
-    async (dados: Pick<Ginasio, "dados_pagamento" | "evolution_instance" | "tolerancia_dias">) => {
+    async (
+      dados: Pick<Ginasio, "dados_pagamento" | "evolution_instance" | "tolerancia_dias"> & {
+        whatsapp_dono?: string;
+      },
+    ) => {
       if (!ginasio) return;
       if (modoDemo) {
-        setGinasio((prev) => (prev ? { ...prev, ...dados } : prev));
+        const normalizado = dados.whatsapp_dono
+          ? normalizarWhatsappAngola(dados.whatsapp_dono)
+          : ginasio.whatsapp_dono;
+        if (dados.whatsapp_dono && !normalizado) {
+          throw new Error("WhatsApp do dono inválido. Use 9 dígitos (ex: 923 456 789).");
+        }
+        setGinasio((prev) =>
+          prev
+            ? {
+                ...prev,
+                dados_pagamento: dados.dados_pagamento,
+                evolution_instance: dados.evolution_instance,
+                tolerancia_dias: dados.tolerancia_dias,
+                whatsapp_dono: normalizado ?? prev.whatsapp_dono,
+              }
+            : prev,
+        );
         return;
       }
       const { ginasio: updated } = await apiAtualizarConfig(dados);
