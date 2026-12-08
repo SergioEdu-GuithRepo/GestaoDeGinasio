@@ -66,3 +66,31 @@ test.describe("AcessoGym E2E (Modo Demo)", () => {
     await expect(page.getByText("17.502 Kz • 15 dias")).toBeVisible();
   });
 });
+
+test.describe("Login em Produção (backend configurado)", () => {
+  test("oculta todos os botões de Modo Demo quando o backend real está ativo", async ({ page }) => {
+    await page.route("**/api/health", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ status: "ok", neonConfigured: true }),
+      }),
+    );
+    await page.route("**/api/bootstrap", (route) =>
+      route.fulfill({
+        status: 401,
+        contentType: "application/json",
+        body: JSON.stringify({ error: "Não autenticado" }),
+      }),
+    );
+
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "Começar Agora" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Modo Demo/i })).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Começar Agora" }).click();
+    await expect(page.getByRole("heading", { name: "Entrar na Conta" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Modo Demo/i })).toHaveCount(0);
+    await expect(page.getByText("Testar sem configurar servidor")).toHaveCount(0);
+  });
+});
