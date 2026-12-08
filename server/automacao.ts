@@ -5,7 +5,7 @@ import {
   normalizarWhatsappAngola,
 } from "../src/lib/angola.js";
 import { getSql, normalizarDataIso } from "./db.js";
-import { enviarTextoEvolution } from "./whatsapp.js";
+import { enviarTextoEvolution, isPlaceholderWhatsapp } from "./whatsapp.js";
 
 export type AcaoAutomacao = "cobrancas" | "resgate_sumidos" | "fecho_noturno" | "controle_saas";
 
@@ -145,7 +145,7 @@ export async function executarAutomacaoDiaria(acao: AcaoAutomacao, skipDelay = f
     for (const gym of ginasios) {
       const instance = String(gym.evolution_instance ?? "").trim() || defaultInstance;
       const numeroDono = normalizarWhatsappAngola(String(gym.whatsapp_dono));
-      if (!instance || !numeroDono) continue;
+      if (!instance || !numeroDono || isPlaceholderWhatsapp(numeroDono)) continue;
 
       const [checkinsHoje, pagamentosHoje] = await Promise.all([
         sql`
@@ -209,7 +209,8 @@ export async function executarAutomacaoDiaria(acao: AcaoAutomacao, skipDelay = f
     `;
 
     for (const gym of ginasios) {
-      const numeroDono = normalizarWhatsappAngola(String(gym.whatsapp_dono));
+      const numeroDonoRaw = normalizarWhatsappAngola(String(gym.whatsapp_dono));
+      const numeroDono = numeroDonoRaw && !isPlaceholderWhatsapp(numeroDonoRaw) ? numeroDonoRaw : null;
       const vencIso = normalizarDataIso(gym.vencimento_saas);
 
       if (vencIso <= limiteBloqueio) {

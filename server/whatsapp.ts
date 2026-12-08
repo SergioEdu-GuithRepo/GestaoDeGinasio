@@ -262,6 +262,19 @@ export async function desconectarInstanciaWhatsapp(ginasioId: string): Promise<{
   return { ok: true };
 }
 
+export function isPlaceholderWhatsapp(raw: string): boolean {
+  const normalized = normalizarWhatsappAngola(raw);
+  if (!normalized) return false;
+  return /^2449\d{2}(\d)\1{5}$/.test(normalized) || /^2449(\d)\1{7}$/.test(normalized);
+}
+
+export function montarMensagemTesteWhatsapp(nomeGinasio: string): string {
+  return [
+    `✅ WhatsApp do ${nomeGinasio} ligado com sucesso!`,
+    "Os Cartões QR, lembretes de mensalidade e o Fecho Diário das 21h30 já estão ativos.",
+  ].join("\n");
+}
+
 export async function enviarTextoEvolution(
   evolutionUrl: string,
   apiKey: string,
@@ -312,14 +325,16 @@ export async function dispararWhatsapp(input: WhatsappEnvioInput): Promise<{
 
   if (input.tipo === "teste") {
     const numero = normalizarWhatsappAngola(String(ginasio.whatsapp_dono));
-    if (!numero) throw new Error("Número de WhatsApp do dono inválido.");
+    if (!numero || isPlaceholderWhatsapp(numero)) {
+      throw new Error("Configure primeiro o WhatsApp real do dono em Configurações do Ginásio.");
+    }
 
     const envio = await enviarTextoEvolution(
       evo.url,
       evo.apiKey,
       instanceName,
       numero,
-      `✅ Teste AcessoGym concluído!\nGinásio: ${ginasio.nome}\nInstância Evolution: ${instanceName}`,
+      montarMensagemTesteWhatsapp(String(ginasio.nome)),
     );
     if (!envio.ok) {
       throw new Error(`Erro na Evolution API: ${envio.detalhe ?? "falha desconhecida"}`);

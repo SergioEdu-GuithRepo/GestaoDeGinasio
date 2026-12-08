@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { extrairQrEvolution, gerarNomeInstanciaGinasio, normalizarEstadoEvolution } from "./whatsapp";
+import {
+  extrairQrEvolution,
+  gerarNomeInstanciaGinasio,
+  isPlaceholderWhatsapp,
+  montarMensagemTesteWhatsapp,
+  normalizarEstadoEvolution,
+} from "./whatsapp";
 
 describe("gerarNomeInstanciaGinasio", () => {
   it("gera slug seguro sem acentos nem caracteres especiais com sufixo do ginásio", () => {
@@ -42,5 +48,30 @@ describe("extrairQrEvolution", () => {
     });
     expect(fromConnect.qrBase64).toBe("data:image/png;base64,BBB==");
     expect(fromConnect.pairingCode).toBeNull();
+  });
+});
+
+describe("isPlaceholderWhatsapp", () => {
+  it("identifica números fictícios/placeholder usados em exemplos", () => {
+    expect(isPlaceholderWhatsapp("244923000000")).toBe(true);
+    expect(isPlaceholderWhatsapp("923 000 000")).toBe(true);
+    expect(isPlaceholderWhatsapp("244900000000")).toBe(true);
+    expect(isPlaceholderWhatsapp("244999999999")).toBe(true);
+  });
+
+  it("aceita números angolanos reais", () => {
+    expect(isPlaceholderWhatsapp("244946133426")).toBe(false);
+    expect(isPlaceholderWhatsapp("946 133 426")).toBe(false);
+    expect(isPlaceholderWhatsapp("244923456789")).toBe(false);
+  });
+});
+
+describe("montarMensagemTesteWhatsapp", () => {
+  it("gera mensagem white-label sem expor Evolution API nem nome técnico da instância", () => {
+    const msg = montarMensagemTesteWhatsapp("Ginásio Força Luanda");
+    expect(msg).toContain("Ginásio Força Luanda");
+    expect(msg).toContain("Fecho Diário");
+    expect(msg.toLowerCase()).not.toContain("evolution");
+    expect(msg.toLowerCase()).not.toContain("instância");
   });
 });

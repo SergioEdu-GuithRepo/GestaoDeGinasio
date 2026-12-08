@@ -53,6 +53,7 @@ import {
   conectarInstanciaWhatsapp,
   desconectarInstanciaWhatsapp,
   dispararWhatsapp,
+  isPlaceholderWhatsapp,
   obterEstadoInstanciaWhatsapp,
 } from "./whatsapp.js";
 
@@ -662,6 +663,21 @@ export async function handleApiRequest(req: IncomingMessage, res: ServerResponse
         throw new HttpError(400, "Tolerância deve ser um número inteiro entre 0 e 15 dias.");
       }
 
+      let whatsappDono: string | null = null;
+      if (typeof body.whatsapp_dono === "string" && body.whatsapp_dono.trim()) {
+        const normalizado = normalizarWhatsappAngola(body.whatsapp_dono);
+        if (!normalizado) {
+          throw new HttpError(400, "WhatsApp do dono inválido. Use 9 dígitos (ex: 923 456 789).");
+        }
+        if (isPlaceholderWhatsapp(normalizado)) {
+          throw new HttpError(
+            400,
+            "Informe o WhatsApp real do dono (não use números de exemplo como 923 000 000).",
+          );
+        }
+        whatsappDono = normalizado;
+      }
+
       const sql = getSql();
       let updated: Record<string, unknown>[];
 
@@ -691,7 +707,8 @@ export async function handleApiRequest(req: IncomingMessage, res: ServerResponse
           update public.ginasios
           set dados_pagamento = ${dadosPagamento},
               evolution_instance = ${evolutionInstance},
-              tolerancia_dias = ${tolerancia}
+              tolerancia_dias = ${tolerancia},
+              whatsapp_dono = coalesce(${whatsappDono}, whatsapp_dono)
           where id = ${user.ginasio_id} and status_saas = 'ativo'
           returning *
         `;
@@ -699,7 +716,8 @@ export async function handleApiRequest(req: IncomingMessage, res: ServerResponse
         updated = await sql`
           update public.ginasios
           set dados_pagamento = ${dadosPagamento},
-              tolerancia_dias = ${tolerancia}
+              tolerancia_dias = ${tolerancia},
+              whatsapp_dono = coalesce(${whatsappDono}, whatsapp_dono)
           where id = ${user.ginasio_id} and status_saas = 'ativo'
           returning *
         `;

@@ -34,6 +34,7 @@ import {
   formatarDataPt,
   formatarHoraLuanda,
   formatarKwanza,
+  formatarWhatsappVisual,
   hojeLuandaIso,
 } from "../lib/angola";
 import type { WhatsappConnectResponse, WhatsappInstanceStatusResponse } from "../lib/api";
@@ -51,7 +52,9 @@ interface DashboardPageProps {
   checkins: Checkin[];
   pagamentos: Pagamento[];
   onAtualizarConfig: (
-    dados: Pick<Ginasio, "dados_pagamento" | "evolution_instance" | "tolerancia_dias">,
+    dados: Pick<Ginasio, "dados_pagamento" | "evolution_instance" | "tolerancia_dias"> & {
+      whatsapp_dono?: string;
+    },
   ) => Promise<void>;
   onCriarPlano: (dados: { nome: string; valor_kz: number; duracao_dias: number }) => Promise<Plano>;
   onAtualizarPlano: (
@@ -102,6 +105,9 @@ export function DashboardPage({
   const opcoesAnalytics = podeConfigurar ? OPCOES_ANALYTICS_DONO : OPCOES_ANALYTICS_RECEPCAO;
 
   const [subAba, setSubAba] = useState<AbaAnalytics>("resumo");
+  const [whatsappDono, setWhatsappDono] = useState(
+    ginasio.whatsapp_dono ? ginasio.whatsapp_dono.replace(/^244/, "") : "",
+  );
   const [dadosPagamento, setDadosPagamento] = useState(ginasio.dados_pagamento ?? "");
   const [evolutionInstance, setEvolutionInstance] = useState(ginasio.evolution_instance ?? "");
   const [toleranciaDias, setToleranciaDias] = useState(ginasio.tolerancia_dias);
@@ -131,6 +137,10 @@ export function DashboardPage({
   useEffect(() => {
     setEvolutionInstance(ginasio.evolution_instance ?? "");
   }, [ginasio.evolution_instance]);
+
+  useEffect(() => {
+    setWhatsappDono(ginasio.whatsapp_dono ? ginasio.whatsapp_dono.replace(/^244/, "") : "");
+  }, [ginasio.whatsapp_dono]);
 
   useEffect(() => {
     if (subAba === "config") {
@@ -354,6 +364,7 @@ export function DashboardPage({
     setErro(null);
     try {
       await onAtualizarConfig({
+        whatsapp_dono: whatsappDono.trim() || undefined,
         dados_pagamento: dadosPagamento.trim() || null,
         evolution_instance: evolutionInstance.trim() || null,
         tolerancia_dias: Number(toleranciaDias),
@@ -697,6 +708,15 @@ export function DashboardPage({
                 </>
               )}
             </div>
+
+            {wppStatus?.state === "open" && ginasio.whatsapp_dono && (
+              <p className="text-center text-xs text-muted">
+                Testes e Fecho Diário (21h30) são enviados para:{" "}
+                <strong className="font-bold text-[var(--text-primary)]">
+                  {formatarWhatsappVisual(ginasio.whatsapp_dono)}
+                </strong>
+              </p>
+            )}
           </section>
 
           <hr className="border-[var(--border-color)]" />
@@ -714,6 +734,25 @@ export function DashboardPage({
             </div>
 
             <form onSubmit={handleSalvarConfig} className="space-y-4">
+              <div>
+                <label htmlFor="cfg-whatsapp-dono" className="mb-1 block text-sm font-bold">
+                  WhatsApp do Dono (Fecho Diário 21h30 e alertas)
+                </label>
+                <span id="cfg-wpp-dono-hint" className="mb-1.5 block text-xs text-muted">
+                  Número pessoal que recebe o resumo de caixa à noite e o botão Testar Envio (9 dígitos).
+                </span>
+                <input
+                  id="cfg-whatsapp-dono"
+                  type="tel"
+                  inputMode="numeric"
+                  aria-describedby="cfg-wpp-dono-hint"
+                  value={whatsappDono}
+                  onChange={(e) => setWhatsappDono(e.target.value)}
+                  className="field-input"
+                  placeholder="923 456 789"
+                />
+              </div>
+
               {isSuperAdmin && (
                 <div>
                   <label htmlFor="cfg-instance" className="mb-1 block text-sm font-bold">
