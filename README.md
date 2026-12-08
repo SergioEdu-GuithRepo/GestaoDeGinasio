@@ -7,7 +7,7 @@ Aplicação PWA em **React + TypeScript + Tailwind + Neon Serverless Postgres + 
 - `src/` — Aplicação React PWA (Portaria QR, Alunos, Caixa, Análises do Ginásio e Tela de Bloqueio SaaS)
 - `neon/001_schema_inicial.sql` — 7 tabelas multi-tenant em Postgres puro e funções atómicas (`Africa/Luanda`)
 - `server/` — API backend segura (`@neondatabase/serverless`, auth `scrypt` + cookie `HttpOnly`, WhatsApp Evolution API e automações diárias)
-- `api/[...route].ts` + `vercel.json` — Serverless Function e Cron Jobs prontos para deploy na Vercel
+- `api/index.ts` + `vercel.json` — Serverless Function e Cron Jobs prontos para deploy na Vercel
 - `automacao/n8n-fluxo-acessogym.json` — Fluxo opcional pronto para importar no n8n
 - `automacao/GUIA-INSTANCIAS-EVOLUTION.md` — Estratégia de 1 instância de teste vs. 1 instância por ginásio cliente
 

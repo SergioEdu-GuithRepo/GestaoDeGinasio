@@ -39,6 +39,7 @@ import {
   redefinirSenhaRecepcionista,
 } from "./gymManagement.js";
 import { captureServerException, createRequestId, logApiEvent } from "./observability.js";
+import { resolveApiPathname } from "./routePath.js";
 import {
   atualizarGinasioSuperAdmin,
   criarGinasioComDono,
@@ -379,7 +380,7 @@ export async function handleApiRequest(req: IncomingMessage, res: ServerResponse
 
   const method = (req.method || "GET").toUpperCase();
   const fullUrl = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
-  const pathname = fullUrl.pathname.replace(/\/+$/, "") || "/";
+  const pathname = resolveApiPathname(fullUrl);
 
   res.once("finish", () => {
     const status = res.statusCode || 200;
