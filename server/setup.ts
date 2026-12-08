@@ -2,8 +2,8 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { Pool } from "@neondatabase/serverless";
-import { adicionarDiasIso, hojeLuandaIso } from "../src/lib/angola";
-import { hashPassword } from "./auth";
+import { adicionarDiasIso, hojeLuandaIso } from "../src/lib/angola.js";
+import { hashPassword } from "./auth.js";
 
 function loadDotEnvIfPresent() {
   if (typeof process.loadEnvFile === "function") {

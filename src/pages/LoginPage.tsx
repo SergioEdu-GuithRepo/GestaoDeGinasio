@@ -13,11 +13,18 @@ import { type FormEvent, useEffect, useState } from "react";
 interface LoginPageProps {
   onLogin: (email: string, password: string) => Promise<void>;
   onEntrarDemo: () => void;
+  demoAvailable: boolean;
   backendConfigured: boolean;
   externalError: string | null;
 }
 
-export function LoginPage({ onLogin, onEntrarDemo, backendConfigured, externalError }: LoginPageProps) {
+export function LoginPage({
+  onLogin,
+  onEntrarDemo,
+  demoAvailable,
+  backendConfigured,
+  externalError,
+}: LoginPageProps) {
   const [step, setStep] = useState<1 | 2>(externalError ? 2 : 1);
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [email, setEmail] = useState("");
@@ -95,13 +102,19 @@ export function LoginPage({ onLogin, onEntrarDemo, backendConfigured, externalEr
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onEntrarDemo}
-            className="pressable rounded-full px-3 py-1.5 text-xs font-bold text-[#d8f3dc] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-[#b7e4c7]"
-          >
-            Modo Demo
-          </button>
+          {demoAvailable ? (
+            <button
+              type="button"
+              onClick={onEntrarDemo}
+              className="pressable rounded-full px-3 py-1.5 text-xs font-bold text-[#d8f3dc] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-[#b7e4c7]"
+            >
+              Modo Demo
+            </button>
+          ) : (
+            <span className="rounded-full border border-[#b7e4c7]/20 bg-white/[0.06] px-3 py-1 text-[11px] font-bold tracking-wide text-[#d8f3dc]">
+              AcessoGym
+            </span>
+          )}
         </header>
 
         {step === 1 ? (
@@ -191,14 +204,16 @@ export function LoginPage({ onLogin, onEntrarDemo, backendConfigured, externalEr
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
 
-              <button
-                type="button"
-                onClick={onEntrarDemo}
-                className="pressable inline-flex min-w-[210px] items-center justify-center gap-2 rounded-xl border border-[#b7e4c7]/25 bg-white/[0.06] px-6 py-2.5 text-xs font-bold text-[#d8f3dc] hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-[#b7e4c7]"
-              >
-                <Sparkles className="h-3.5 w-3.5 text-[#95d5b2]" aria-hidden="true" />
-                <span>Explorar Modo Demo</span>
-              </button>
+              {demoAvailable && (
+                <button
+                  type="button"
+                  onClick={onEntrarDemo}
+                  className="pressable inline-flex min-w-[210px] items-center justify-center gap-2 rounded-xl border border-[#b7e4c7]/25 bg-white/[0.06] px-6 py-2.5 text-xs font-bold text-[#d8f3dc] hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-[#b7e4c7]"
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-[#95d5b2]" aria-hidden="true" />
+                  <span>Explorar Modo Demo</span>
+                </button>
+              )}
             </div>
           </div>
         ) : (
@@ -310,33 +325,41 @@ export function LoginPage({ onLogin, onEntrarDemo, backendConfigured, externalEr
 
                 {!backendConfigured && (
                   <p className="mt-4 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-3.5 text-xs leading-relaxed text-amber-800 dark:text-amber-200">
-                    <strong>.env sem Neon Postgres:</strong> crie a base em <code>neon.com</code>, adicione{" "}
-                    <code>DATABASE_URL</code> no <code>.env</code> e execute <code>npm run db:setup</code> (ou
-                    teste agora no Modo Demo).
+                    {demoAvailable ? (
+                      <>
+                        <strong>.env sem Neon Postgres:</strong> crie a base em <code>neon.com</code>,
+                        adicione <code>DATABASE_URL</code> no <code>.env</code> e execute{" "}
+                        <code>npm run db:setup</code> (ou teste agora no Modo Demo).
+                      </>
+                    ) : (
+                      "Ligação ao servidor temporariamente indisponível. Atualize a página ou tente novamente em instantes."
+                    )}
                   </p>
                 )}
               </section>
             </div>
 
-            <div className="mt-5 rounded-3xl border border-[#b7e4c7]/18 bg-white/[0.06] p-4 backdrop-blur-sm">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#d8f3dc]">
-                <ShieldCheck className="h-4 w-4 text-[#95d5b2]" aria-hidden="true" />
-                <span>Testar sem configurar servidor</span>
+            {demoAvailable && (
+              <div className="mt-5 rounded-3xl border border-[#b7e4c7]/18 bg-white/[0.06] p-4 backdrop-blur-sm">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#d8f3dc]">
+                  <ShieldCheck className="h-4 w-4 text-[#95d5b2]" aria-hidden="true" />
+                  <span>Testar sem configurar servidor</span>
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-[#c8e6c9]/75">
+                  Abra o Modo Demo Local com alunos de exemplo (Ativo, Vence em 2d e Vencido) para testar QR,
+                  pagamentos e análises.
+                </p>
+                <div className="mt-3 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={onEntrarDemo}
+                    className="pressable inline-flex min-w-[180px] items-center justify-center rounded-xl bg-[#f5f5f0] px-6 py-2.5 text-xs font-extrabold text-[#102f20] hover:bg-white"
+                  >
+                    Abrir Modo Demo
+                  </button>
+                </div>
               </div>
-              <p className="mt-1 text-xs leading-relaxed text-[#c8e6c9]/75">
-                Abra o Modo Demo Local com alunos de exemplo (Ativo, Vence em 2d e Vencido) para testar QR,
-                pagamentos e análises.
-              </p>
-              <div className="mt-3 flex justify-center">
-                <button
-                  type="button"
-                  onClick={onEntrarDemo}
-                  className="pressable inline-flex min-w-[180px] items-center justify-center rounded-xl bg-[#f5f5f0] px-6 py-2.5 text-xs font-extrabold text-[#102f20] hover:bg-white"
-                >
-                  Abrir Modo Demo
-                </button>
-              </div>
-            </div>
+            )}
           </div>
         )}
       </div>

@@ -1,4 +1,4 @@
-import type { PaymentMethod } from "../types/database";
+import type { PaymentMethod } from "../types/database.js";
 
 const MS_POR_DIA = 86_400_000;
 

@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import path from "node:path";
-import { hashPassword } from "./auth";
-import { getSql } from "./db";
+import { hashPassword } from "./auth.js";
+import { getSql } from "./db.js";
 
 function loadDotEnvIfPresent() {
   if (typeof process.loadEnvFile === "function") {

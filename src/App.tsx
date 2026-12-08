@@ -17,6 +17,7 @@ import { AppShellSkeleton, PageTabSkeleton } from "./components/Skeletons";
 import { TopProgressBar } from "./components/TopProgressBar";
 import { useAcessoGym } from "./hooks/useAcessoGym";
 import { saudacaoLuanda } from "./lib/angola";
+import { isDemoModeAvailable } from "./lib/demoAvailability";
 import type { FiltroAluno } from "./pages/AlunosPage";
 import { LoginPage } from "./pages/LoginPage";
 import { PortariaPage } from "./pages/PortariaPage";
@@ -63,12 +64,19 @@ export function App() {
   }
 
   if (!gym.authenticated || (!gym.ginasio && !isSuperAdmin)) {
+    const demoAvailable = isDemoModeAvailable({
+      backendConfigured: gym.backendConfigured,
+      enableDemoFlag: import.meta.env.VITE_ENABLE_DEMO,
+      hostname: typeof window !== "undefined" ? window.location.hostname : undefined,
+    });
+
     return (
       <>
         <TopProgressBar />
         <LoginPage
           onLogin={gym.entrar}
           onEntrarDemo={gym.entrarDemo}
+          demoAvailable={demoAvailable}
           backendConfigured={gym.backendConfigured}
           externalError={gym.error}
         />

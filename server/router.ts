@@ -1,7 +1,20 @@
 import crypto from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { adicionarDiasIso, gerarCodigoQr, hojeLuandaIso, normalizarWhatsappAngola } from "../src/lib/angola";
-import type { Aluno, Checkin, Ginasio, Pagamento, PaymentMethod, Perfil, Plano } from "../src/types/database";
+import {
+  adicionarDiasIso,
+  gerarCodigoQr,
+  hojeLuandaIso,
+  normalizarWhatsappAngola,
+} from "../src/lib/angola.js";
+import type {
+  Aluno,
+  Checkin,
+  Ginasio,
+  Pagamento,
+  PaymentMethod,
+  Perfil,
+  Plano,
+} from "../src/types/database.js";
 import {
   clearSessionCookie,
   createSessionCookie,
@@ -11,9 +24,9 @@ import {
   validateDataUrl,
   verifyPassword,
   verifySessionToken,
-} from "./auth";
-import { type AcaoAutomacao, executarAutomacaoDiaria } from "./automacao";
-import { getAuthSecret, getSql, isNeonConfigured, normalizarDataIso, normalizarTimestampIso } from "./db";
+} from "./auth.js";
+import { type AcaoAutomacao, executarAutomacaoDiaria } from "./automacao.js";
+import { getAuthSecret, getSql, isNeonConfigured, normalizarDataIso, normalizarTimestampIso } from "./db.js";
 import {
   alterarEstadoRecepcionista,
   alterarPropriaSenha,
@@ -24,8 +37,8 @@ import {
   GymManagementError,
   listarEquipaGinasio,
   redefinirSenhaRecepcionista,
-} from "./gymManagement";
-import { captureServerException, createRequestId, logApiEvent } from "./observability";
+} from "./gymManagement.js";
+import { captureServerException, createRequestId, logApiEvent } from "./observability.js";
 import {
   atualizarGinasioSuperAdmin,
   criarGinasioComDono,
@@ -34,13 +47,13 @@ import {
   obterOverviewSuperAdmin,
   redefinirSenhaUsuario,
   SuperAdminError,
-} from "./superadmin";
+} from "./superadmin.js";
 import {
   conectarInstanciaWhatsapp,
   desconectarInstanciaWhatsapp,
   dispararWhatsapp,
   obterEstadoInstanciaWhatsapp,
-} from "./whatsapp";
+} from "./whatsapp.js";
 
 const MAX_BODY_BYTES = 2.5 * 1024 * 1024;
 const ALLOWED_PHOTO_MIMES = ["image/webp", "image/jpeg", "image/png"] as const;
